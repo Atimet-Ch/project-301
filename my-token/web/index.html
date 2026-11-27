@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skibidi Coin</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    button { padding: 10px 14px; margin: 4px 4px 4px 0; cursor: pointer; }
+    input { padding: 8px; width: 100%; box-sizing: border-box; margin: 4px 0; }
+    .box { border: 1px solid #ccc; border-radius: 8px; padding: 12px; margin: 12px 0; }
+    #account { word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1>Skibidi Coin (SKB)</h1>
+
+  <button id="connect">เชื่อมต่อ MetaMask</button>
+  <button id="addToken">เพิ่มเหรียญเข้า MetaMask</button>
+  <p id="status"></p>
+
+  <div class="box">
+    <div>บัญชี: <span id="account">-</span></div>
+    <div>ยอด SKB: <b id="balance">-</b></div>
+  </div>
+
+  <div class="box">
+    <h3>โอนเหรียญ</h3>
+    <input id="to" placeholder="ที่อยู่ผู้รับ 0x...">
+    <input id="amount" type="number" min="0" step="any" placeholder="จำนวน">
+    <button id="send">โอน</button>
+    <p id="msg"></p>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.2/ethers.umd.min.js"></script>
+  <script src="config.js"></script>
+  <script>
+    const ABI = [
+      "function balanceOf(address) view returns (uint256)",
+      "function transfer(address to, uint256 amount) returns (bool)",
+    ];
+    const $ = (id) => document.getElementById(id);
+    let signer, contract, account;
+
+    // แปลง address เป็นรูปแบบ checksum ที่ถูกต้องเสมอ (กันพิมพ์เล็ก/ใหญ่ผิด)
+    function fixAddress(addr) {
+      return ethers.getAddress(addr.trim().toLowerCase());
+    }
+
+    async function switchNetwork() {
+      const current = await ethereum.request({ method: "eth_chainId" });
+      if (current === CONFIG.network.chainId) return; // อยู่เครือข่ายถูกแล้ว
+
+      try {
+        await ethereum.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: CONFIG.network.chainId }],
+        });
+      } catch (e) {
+        if (e.code === 4902) {
+          await ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [CONFIG.network],
+          });
+        } else {
+          alert("กรุณาสลับไปเครือข่าย " + CONFIG.network.chainName + " ใน MetaMask เอง");
+          throw e;
+        }
+      }
+    }
+
+    async function refreshBalance() {
+      const raw = await contract.balanceOf(account);
+      $("balance").textContent = ethers.formatUnits(raw, CONFIG.token.decimals);
+    }
+
+    $("connect").onclick = async () => {
+      if (!window.ethereum) return alert("กรุณาติดตั้ง MetaMask");
+      try {
+        $("status").textContent = "กำลังเชื่อมต่อ...";
+        await switchNetwork();
+        const provider = new ethers.BrowserProvider(window.ethereum);
+        signer = await provider.getSigner();
+        account = await signer.getAddress();
+        contract = new ethers.Contract(fixAddress(CONFIG.token.address), ABI, signer);
+        $("account").textContent = account;
+        await refreshBalance();
+        $("status").textContent = "เชื่อมต่อแล้ว";
+      } catch (e) {
+        $("status").textContent = "เชื่อมต่อไม่สำเร็จ: " + (e.shortMessage || e.message);
+        console.error(e);
+      }
+    };
+
+    $("addToken").onclick = async () => {
+      if (!window.ethereum) return alert("กรุณาติดตั้ง MetaMask");
+      try {
+        await switchNetwork();
+        await ethereum.request({
+          method: "wallet_watchAsset",
+          params: {
+            type: "ERC20",
+            options: { ...CONFIG.token, address: fixAddress(CONFIG.token.address) },
+          },
+        });
+      } catch (e) {
+        $("status").textContent = "เพิ่มเหรียญไม่สำเร็จ: " + (e.shortMessage || e.message);
+      }
+    };
+
+    $("send").onclick = async () => {
+      if (!contract) return alert("กรุณาเชื่อมต่อ MetaMask ก่อน");
+      try {
+        const raw = $("to").value.trim().toLowerCase();
+        if (!ethers.isAddress(raw)) {
+          $("msg").textContent = "ที่อยู่ผู้รับไม่ถูกต้อง";
+          return;
+        }
+        const to = ethers.getAddress(raw);
+
+        if (!$("amount").value || Number($("amount").value) <= 0) {
+          $("msg").textContent = "กรุณาใส่จำนวนที่มากกว่า 0";
+          return;
+        }
+
+        const amt = ethers.parseUnits($("amount").value, CONFIG.token.decimals);
+        $("msg").textContent = "รอยืนยันใน MetaMask...";
+        const tx = await contract.transfer(to, amt);
+        $("msg").textContent = "ส่งแล้ว รอยืนยันบนบล็อก...";
+        await tx.wait();
+
+        const url = CONFIG.network.blockExplorerUrls[0] + "/tx/" + tx.hash;
+        $("msg").innerHTML = 'โอนสำเร็จ <a href="' + url + '" target="_blank" rel="noopener">ดูธุรกรรม</a>';
+        await refreshBalance();
+      } catch (e) {
+        $("msg").textContent = "ผิดพลาด: " + (e.shortMessage || e.message);
+      }
+    };
+  </script>
+</body>
+</html>
