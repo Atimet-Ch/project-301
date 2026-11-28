@@ -17,3 +17,28 @@ WASD/arrows or click visible floor to walk; E to mine one round, use stairs, or 
 
 ## V4.4.2
 One collect station per floor: first floor retains the entrance station; deeper floors place it on reachable ground near stairs leading back up. E prioritizes stairs at close range; Collect button remains available. Slimes spawn on floor entry, outside entrance safe zones; F attacks the closest visible slime. HP persists across floor changes within the session. At zero HP the character returns to the current floor's collect point with full HP and retained items. Damage interrupts mining. Inventory pauses enemies for this local prototype. Slime appearance uses Canvas, not external art. No persistent save yet.
+
+## V4.4.3 — Mine exit and surface
+Floor 1 has a separate EXIT marker near the collection area. Walk there and press E to leave. The daylight surface is a safe prototype area; walk to the cave entrance and press E to return. Mine layouts and floor counts stay fixed within the session; ore and monsters regenerate on re-entry. Cargo, warehouse, HP and durability are unchanged. Collect and attack are disabled outside. Mine selector also works outside. No persistent save or finished town assets yet.
+
+## V4.4.4
+Painted outdoor and town backgrounds, road collision masks, E portals in both directions. Static perspective artwork, not a tile-based town. Existing mine layouts are retained during session.
+
+## V4.4.6 — Outdoor exploration
+Replaces static panoramic backgrounds with 2400 × 1600 world-space scenes. Cached terrain, independent transparent mine and crystal art, procedural trees and placeholder buildings, animated river highlights, bridge collision, camera follow and foot-Y depth sorting. Town return spawns at the surface gate. No new save system. Browser visual testing still required.
+
+### V4.4.6
+Separate painterly outdoor sprites, grounded mine, grass and stone textures, town gate, blacksmith, inn, bar, auction house. E at town service entrances shows a placeholder; no economy or interior yet. Existing outdoor river collision retained. Visual browser verification pending.
+
+
+### Individual outdoor asset refresh
+50 cleaned transparent PNG sprites are stored in assets/outdoor/individual. 18 matching WebP sprites refreshed for the existing renderer; flat terrain textures retained (isometric blocks are not seamless). No gameplay changes.
+
+## V4.4.7 — supplied Fantasy 2D Asset Pack
+Complete user-provided pack retained at assets/outdoor/fantasy-pack (127 individual PNGs plus 6 source sheets and original README). Runtime WebP aliases derived from individual sprites; original Bar retained because the supplied pack has Tavern but no separate Bar. Continuous grass/dirt/stone/water textures derived from interior crops with mirrored edges (not artist-authored seamless tiles). Updated surface road and bridge, town paths to service entrances, wall segments, fountain, bench, planter, market stall and lamps. Existing river crossing collision and gameplay unchanged. Bridge art is rotated for horizontal crossing; visual alignment and texture appearance still require browser review. No save system or services added. Tests: node --experimental-default-type=module tests/core.mjs.
+
+## V4.4.8 — World layout
+- Surface 3680×2400: mining camp, forest groves, winding river and bridge, town portal.
+- Town 3200×2400: seven decorative houses (reused tavern variants), five service markers, plazas and clustered props.
+- Terrain uses cached procedural colour patches and individual small paving stones, not mirrored texture strips. Original asset pack retained.
+- Tests: see tests/results.txt. Browser visual acceptance not performed.

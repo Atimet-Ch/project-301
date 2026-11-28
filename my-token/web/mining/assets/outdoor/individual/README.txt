@@ -1,0 +1,1 @@
+Individual RGBA PNG sprites from the supplied sheet. Anchor bottom-center is a starting suggestion only. Terrain tiles are isometric blocks, not seamless ground textures. Mine/cart and building details painted together remain part of their sprite. Alpha cleaned; inspect edges before production.

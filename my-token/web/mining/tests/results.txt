@@ -6,3 +6,7 @@ PASS: 2–5 floors, transitions, reroll, mine selection, stairs reachable
 PASS: 30 generated connected caves, varied dimensions, stairs, inventory and movement load
 PASS: varied cave types, room counts, weight limit and derived inventory
 PASS: 60 caves, entrance collection, enemy spawning, melee cooldown, damage and defeated enemy
+PASS: 100 surface exits reachable and separate from collect/stairs; surface entrance reachable
+PASS: outdoor and town walkable maps, connected portals and blocked scenery
+PASS: outdoor river and connected crossing, footprints
+PASS: five town service entrances accessible
