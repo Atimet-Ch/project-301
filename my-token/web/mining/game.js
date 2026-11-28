@@ -1,5 +1,8 @@
-import {map,tiles,cell,open,walkable,spawnPoints,pathfind} from './maps/mine-01.js';
-import {Mining,config} from './systems/mining.js';
+import {combatConfig,spawnSlimes,attack,updateSlimes,safe} from './systems/combat.js';
+import {Floors,mines,roll} from './systems/floors.js';
+import {SIGHT,tileVisible,sightContains} from './systems/vision.js';
+import {map,tiles,cell,open,walkable,spawnPoints,pathfind,miningStand,generateMap,placeCollect} from './maps/mine-01.js';
+import {Mining,config,speedFactor,items} from './systems/mining.js';
 import {move,distance} from './systems/movement.js';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
 const images={};
@@ -7,27 +10,39 @@ const paths={
  'player-idle':'characters/idle/idle_front.png', 'player-back':'characters/idle/idle_back.png',
  'rock':'rocks/rock_plain.png','rock-cracked':'rocks/rock_cracked.png',
  'cart-empty':'carts/cart_empty.png','cart-full':'carts/cart_blue.png',
- 'spark':'effects/impact.png','lantern':'tools/lantern.png','bag':'items/bag.png',
- 'logs':'items/logs_01.png','coal':'ores/coal.png','copper':'ores/copper.png','iron':'ores/silver.png','crystal':'ores/crystal_blue.png',
+ 'ore-stone':'ores/stone.png','ore-coal':'ores/coal.png','ore-copper':'ores/copper.png','ore-iron':'wall/iron.png','ore-silver':'ores/silver.png','ore-crystal':'ores/crystal_blue.png','spark':'effects/impact.png', 'coal':'wall/coal.png','copper':'wall/copper.png','iron':'wall/iron.png','silver':'wall/silver.png','crystal':'wall/crystal.png', 'lamp-1':'wall/lamp-1.png','lamp-2':'wall/lamp-2.png','lamp-3':'wall/lamp-3.png',
  ...Object.fromEntries(Array.from({length:5},(_,i)=>[`walk-${i}`,`characters/walk/walk_0${i+1}.png`])),
  ...Object.fromEntries(Array.from({length:6},(_,i)=>[`mine-${i}`,`characters/mine/mine_0${i+1}.png`]))
 };
 for(const [name,path] of Object.entries(paths)){const i=new Image();i.src=`./assets/${path}`;i.onerror=()=>console.error('Missing asset:',path);images[name]=i}
-const cart={x:0,y:0};const mining=new Mining(),p={...map.spawn,face:1,walking:false,dir:"down"},cam={x:0,y:0},keys=new Set();let nodes=[],route=[],cartRoute=[],cartPlan=0,target=null,selected=null,collectPending=false,last=performance.now(),message='';
-const types=[['Coal','coal'],['Copper','copper'],['Silver','iron'],['Crystal','crystal']];
-function roll(n){const k=types[Math.floor(Math.random()*types.length)];n.name=k[0];n.asset=k[1];n.hp=config.nodeCapacity;}
-function reset(){mining.reset();Object.assign(p,map.spawn,{face:1,walking:false,dir:'down'});const spots=spawnPoints();for(let i=spots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[spots[i],spots[j]]=[spots[j],spots[i]];}nodes=[];for(const spot of spots){if(nodes.length>=18)break;if(nodes.some(n=>distance(n,spot)<150))continue;const n={...spot,id:nodes.length+1,respawn:0};roll(n);nodes.push(n)}cart.x=p.x-60;cart.y=p.y;target=selected=null;route=[];cartRoute=[];cartPlan=0;collectPending=false;keys.clear();message='เดินไปใกล้สายแร่บนผนังแล้วกด E';camera(true)}
+const cart={x:0,y:0};let delivery=null;const mining=new Mining(),p={...map.spawn,face:1,walking:false,dir:"down"},cam={x:0,y:0},keys=new Set();let nodes=[],route=[],cartRoute=[],cartPlan=0,target=null,selected=null,collectPending=false,last=performance.now(),message='';
+const floors=new Floors();
+let stairs,up;
+const layouts=new Map();
+let slimes=[],hp=100,hurtUntil=0,attackUntil=0;
+function exits(){return [...(floors.floor<floors.total?[stairs]:[]), ...(floors.floor>1?[up]:[])];}
+function stairNear(){return exits().find(e=>distance(p,e.stand)<60);}
+function stairLabel(e){return e.delta===1&&floors.floor===floors.total?'ชั้นสุดท้าย — ไม่มีทางลง':`ไปชั้น ${floors.floor+e.delta}`;}
+const explored=new Set(); const visible=new Set();
+let visionX=NaN,visionY=NaN;
+function reveal(force=false){if(!force&&p.x===visionX&&p.y===visionY)return;visionX=p.x;visionY=p.y;visible.clear();const loX=Math.max(0,Math.floor((p.x-SIGHT)/cell)),hiX=Math.min(tiles[0].length-1,Math.floor((p.x+SIGHT)/cell)),loY=Math.max(0,Math.floor((p.y-SIGHT)/cell)),hiY=Math.min(tiles.length-1,Math.floor((p.y+SIGHT)/cell));for(let r=loY;r<=hiY;r++)for(let c=loX;c<=hiX;c++)if(tileVisible(p,c,r,open,cell)){visible.add(r*tiles[0].length+c);explored.add(r*tiles[0].length+c)}}
+function enterFloor(arrival=0){const key=floors.key;if(!layouts.has(key)){generateMap();placeCollect(floors.floor);layouts.set(key,{schemaVersion:1,mineId:`demo-mine-${floors.mine}`,floor:floors.floor,tiles:tiles.slice(),map:structuredClone(map)});}else{const saved=layouts.get(key);tiles.splice(0,tiles.length,...saved.tiles);Object.assign(map,structuredClone(saved.map));}[stairs,up]=map.stairs;const spawn=arrival===1?up.stand:arrival===-1?stairs.stand:map.spawn;buildCave();delivery=null;mining.stop('');Object.assign(p,spawn,{face:1,walking:false,dir:'down'});nodes=floors.enter();slimes=spawnSlimes(floors.floor);cart.x=map.collect.x+45;cart.y=map.collect.y-12;explored.clear();visible.clear();wallMemory.clear();reveal(true);target=selected=null;route=[];cartRoute=[];cartPlan=0;collectPending=false;keys.clear();message=`${floors.name} — ชั้น ${floors.floor}/${floors.total} · สุ่มแร่ใหม่แล้ว`;camera(true);$('mineName').textContent=floors.name;$('floorTag').textContent=`${floors.name.toUpperCase()} · ชั้น ${floors.floor}/${floors.total}`;$('mineSelect').value=String(floors.mine);$('mapSize').textContent=`${map.width} × ${map.height} px · ${map.style} · ${map.roomCount} rooms`;}
+function reset(){hp=100;hurtUntil=attackUntil=0;p.nextAttack=0;floors.reset();layouts.clear();mining.reset();enterFloor();}
+function changeFloor(e){if(!floors.step(e.delta)){message='ถึงชั้นสุดท้ายแล้ว';return;}enterFloor(e.delta);}
 function camera(snap=false){const x=Math.max(0,Math.min(map.width-W,p.x-W/2)),y=Math.max(0,Math.min(map.height-H,p.y-H/2));cam.x=snap?x:cam.x+(x-cam.x)*.15;cam.y=snap?y:cam.y+(y-cam.y)*.15}
-function nearest(){return nodes.filter(n=>n.hp&&distance(p,n.stand)<55&&walkable((p.x+n.stand.x)/2,(p.y+n.stand.y)/2)).sort((a,b)=>distance(p,a.stand)-distance(p,b.stand))[0]}
+function nearest(){return nodes.filter(n=>n.hp&&miningStand(p,n)).sort((a,b)=>distance(p,miningStand(p,a))-distance(p,miningStand(p,b)))[0]}
 function stop(){if(mining.active)mining.stop('ยกเลิกการขุดรอบปัจจุบัน — แร่ที่ได้แล้วไม่หาย');target=selected=null;route=[];collectPending=false}
 function inCollect(point=p){const c=map.collect;return Math.hypot((point.x-c.x)/c.r,(point.y-c.y)/(c.r*.65))<=1}
-function deliver(){stop();mining.notice='';const n=mining.collect();message=mining.notice;mining.notice='';return n}
-function collect(){if(!mining.load){message='ไม่มีแร่ในรถเข็น';return}if(mining.stored>=config.warehouse){message='คลังเต็ม — แร่ยังอยู่ในรถเข็น';return}if(inCollect())return deliver();stop();message='กำลังเดินไปส่งแร่ที่คลัง';collectPending=true;target={x:map.collect.x,y:map.collect.y};route=pathfind(p,target);}
-function interact(){if(inCollect()){collect();return}if(mining.active)return;const n=nearest();if(n){p.face=n.dx<0?-1:n.dx>0?1:p.face;target=selected=null;route=[];if(!mining.begin(n,performance.now()))message=mining.dur?'รถเข็นเต็ม — ไปจุด Collect':'อุปกรณ์หมดความทนทาน';}else message='เดินเข้าใกล้ก้อนแร่หรือจุด Collect ก่อน'}
-function hit(){mining.hit(performance.now())}
+function deliver(){stop();if(delivery){message='กำลังส่งแร่ กรุณารอสักครู่';return 0}mining.notice='';const types=mining.cargo.slice();const n=mining.collect();if(n)delivery={start:performance.now(),from:{x:p.x,y:p.y-30},items:types.slice(0,n),count:n};message=mining.notice;mining.notice='';return n}
+function collect(){if(!$('inventory').hidden)return;if(!mining.load){message='ไม่มีแร่ในกระเป๋า';return}if(mining.stored>=config.warehouse){message='คลังเต็ม — แร่ยังอยู่ในกระเป๋า';return}if(inCollect())return deliver();stop();message='กำลังเดินไปส่งแร่ที่คลัง';collectPending=true;target={x:map.collect.x,y:map.collect.y};route=pathfind(p,target);}
+function interact(){if(!$('inventory').hidden)return;if(mining.active)return;const exit=stairNear();if(exit){changeFloor(exit);return}if(inCollect()){collect();return}const n=nearest();if(n){const stand=miningStand(p,n);p.face=stand.dx<0?-1:stand.dx>0?1:p.face;p.dir=stand.dy<0?'up':stand.dy>0?'down':'side';target=selected=null;route=[];if(!mining.begin(n,performance.now()))message=mining.dur?'พื้นที่หรือน้ำหนักกระเป๋าไม่พอ — ไปจุด Collect':'อุปกรณ์หมดความทนทาน';}else message='เดินเข้าใกล้ก้อนแร่หรือจุด Collect ก่อน'}
+function strike(){if(!$('inventory').hidden)return;const now=performance.now();if(now<(p.nextAttack||0))return;stop();attackUntil=now+220;const s=attack(p,slimes,now);message=s?(s.hp?'โจมตี Slime −15 HP':'กำจัด Slime แล้ว'):'โจมตี — ไม่พบศัตรูในระยะ';}
+function damage(amount,now){if(now<hurtUntil||safe(p))return;hp=Math.max(0,hp-amount);hurtUntil=now+650;stop();mining.notice='';message=`ถูก Slime โจมตี −${amount} HP`;if(!hp){Object.assign(p,map.collect,{walking:false});hp=100;hurtUntil=now+2000;keys.clear();$('inventory').hidden=true;message='หมดสติ — กลับจุด Collect ของชั้นนี้ (ไอเทมไม่หาย)';camera(true);}}
+function drawSlime(s,now){if(!s.hp||!sightContains(p,s,open,cell))return;shadow(s.x,s.y,24,7);const bounce=Math.sin(now/170+s.x)*2;ctx.save();ctx.translate(s.x,s.y+bounce);const g=ctx.createLinearGradient(0,-42,0,0);g.addColorStop(0,'#c1f6a4');g.addColorStop(.45,'#72bc66');g.addColorStop(1,'#285e44');ctx.fillStyle=now<s.hurtUntil?'#ffb8a2':g;ctx.strokeStyle='#345a3d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-24,-5);ctx.bezierCurveTo(-32,-17,-19,-41,0,-42);ctx.bezierCurveTo(19,-41,32,-17,24,-5);ctx.quadraticCurveTo(0,5,-24,-5);ctx.fill();ctx.stroke();ctx.fillStyle='#e4ffcb';ctx.beginPath();ctx.ellipse(-10,-30,7,4,-.4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#183e31';for(const x of [-8,8]){ctx.beginPath();ctx.ellipse(x,-17,3,5,0,0,Math.PI*2);ctx.fill();}ctx.fillRect(-3,-9,6,2);ctx.fillStyle='#29282b';ctx.fillRect(-23,-52,46,5);ctx.fillStyle='#80d17c';ctx.fillRect(-23,-52,46*s.hp/s.maxHP,5);ctx.restore();}
+function hit(){if(!$('inventory').hidden)return;mining.hit(performance.now())}
 function drawImage(name,x,y,h,flip=1,filter='none'){
  const i=images[name];if(!i?.complete||!i.naturalWidth)return;
- const pad=6, sw=i.naturalWidth-pad*2,sh=i.naturalHeight-pad*2;
+ const pad=paths[name]?.startsWith('wall/')?0:6, sw=i.naturalWidth-pad*2,sh=i.naturalHeight-pad*2;
  const actor=/^(player|walk|mine)-/.test(name); const scale=actor?h/155:h/sh;
  const w=sw*scale,hh=sh*scale;
  // Mining poses include a pickaxe and debris on the right: align the body, not the entire sprite.
@@ -41,53 +56,81 @@ function text(t,x,y,color='#ffe6b7',size=17){ctx.font=`600 ${size}px system-ui`;
 function polygon(points,fill,stroke){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke()}}
 function wall(x,y,i){const h=125+(i*31%45);shadow(x,y,75,18);drawImage('rock',x,y,h,1,'brightness(.68) saturate(.75)');}
 function rail(x,y1,y2){ctx.strokeStyle='#735940';ctx.lineWidth=8;for(let y=y1;y<y2;y+=32){ctx.beginPath();ctx.moveTo(x-28,y);ctx.lineTo(x+28,y);ctx.stroke()}for(const dx of [-19,19]){ctx.strokeStyle='#b1a59a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+dx,y1);ctx.lineTo(x+dx,y2);ctx.stroke()}}
-function lamp(x,y){const g=ctx.createRadialGradient(x,y-20,5,x,y-20,105);g.addColorStop(0,'#ffcb7840');g.addColorStop(1,'#ffcb7800');ctx.fillStyle=g;ctx.fillRect(x-105,y-125,210,210);shadow(x,y,16,6);drawImage('lantern',x,y,54)}
+function lamp(x,y,flip=1){const g=ctx.createRadialGradient(x,y,4,x,y,150);g.addColorStop(0,'#ffc16a66');g.addColorStop(.45,'#e6a25326');g.addColorStop(1,'#e6a25300');ctx.fillStyle=g;ctx.fillRect(x-150,y-150,300,300);drawImage('lamp-2',x,y,55,flip)}
+function drawStairs(exit){const {x,y}=exit;ctx.save();ctx.translate(x,y);ctx.fillStyle='#241d1b';ctx.fillRect(-42,-38,84,80);for(let i=0;i<7;i++){ctx.fillStyle=i%2?'#806044':'#97724e';ctx.fillRect(-36,36-i*10,72,8);ctx.fillStyle='#483322';ctx.fillRect(-36,44-i*10,72,2)}ctx.strokeStyle='#69452b';ctx.lineWidth=11;ctx.strokeRect(-43,-43,86,82);ctx.strokeStyle='#b78a5c';ctx.lineWidth=3;ctx.strokeRect(-43,-43,86,82);text((exit.delta===1?'↓ ':'↑ ')+stairLabel(exit),0,-52);ctx.restore()}
 // Cached full-map floor, no repeating baked-in rocks or rails.
-const ground=document.createElement('canvas');ground.width=map.width;ground.height=map.height;
+const ground=document.createElement('canvas'),cave=document.createElement('canvas');let lamps=[];function buildCave(){ground.width=map.width;ground.height=map.height;
 const gc=ground.getContext('2d');let seed=713;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 gc.fillStyle='#8b735b';gc.fillRect(0,0,ground.width,ground.height);
 for(let i=0;i<34000;i++){const x=rand()*ground.width,y=rand()*ground.height,r=1+rand()*12;gc.fillStyle=rand()<.5?'#c5a78318':'#3d30231a';gc.beginPath();gc.ellipse(x,y,r,r*.45,rand()*Math.PI,0,Math.PI*2);gc.fill()}
 for(let i=0;i<65;i++){const x=rand()*ground.width,y=rand()*ground.height,r=100+rand()*230;const g=gc.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rand()<.5?'#d5b58c25':'#40352c24');g.addColorStop(1,'#0000');gc.fillStyle=g;gc.fillRect(x-r,y-r,r*2,r*2)}
 // Solid rock and walkable floor share the same tile geometry.
-const cave=document.createElement('canvas');cave.width=map.width;cave.height=map.height;const cc=cave.getContext('2d');cc.drawImage(ground,0,0);
+cave.width=map.width;cave.height=map.height;const cc=cave.getContext('2d');cc.drawImage(ground,0,0);
 for(let r=0;r<tiles.length;r++)for(let c=0;c<tiles[r].length;c++)if(!open(c,r)){
- const x=c*cell,y=r*cell;cc.fillStyle='#39343c';cc.fillRect(x,y,cell,cell);
- if([[-1,0],[1,0],[0,-1],[0,1]].some(([dx,dy])=>open(c+dx,r+dy))){
-  const g=cc.createLinearGradient(x,y,x,y+cell);g.addColorStop(0,'#77706c');g.addColorStop(1,'#51464a');cc.fillStyle=g;cc.fillRect(x+2,y+2,cell-4,cell-4);
-  for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])if(open(c+dx,r+dy)){
-   const bx=x+(dx===1?cell:0),by=y+(dy===1?cell:0);cc.strokeStyle='#242128';cc.lineWidth=5;cc.beginPath();cc.moveTo(bx,by);cc.lineTo(bx+(dy?cell:0),by+(dx?cell:0));cc.stroke();
- }
- cc.strokeStyle='#302b31';cc.lineWidth=2;cc.beginPath();cc.moveTo(x+3,y+cell*.55);cc.lineTo(x+cell*.35,y+cell*.30);cc.lineTo(x+cell*.65,y+cell*.48);cc.lineTo(x+cell-3,y+cell*.22);cc.stroke();
- }
+ const x=c*cell,y=r*cell;const edge=[[-1,0],[1,0],[0,-1],[0,1]].some(([dx,dy])=>open(c+dx,r+dy));
+ cc.fillStyle=edge?'#6c5141':'#302b30';cc.fillRect(x,y,cell,cell);
+ if(edge){cc.save();cc.beginPath();cc.rect(x,y,cell,cell);cc.clip();
+ for(let j=0;j<9;j++){const xx=x+rand()*cell,yy=y+rand()*cell,rr=14+rand()*29;const shade=48+Math.floor(rand()*50);cc.beginPath();for(let k=0;k<6;k++){const ang=k*Math.PI/3;const rad=rr*(.75+rand()*.4);const ax=xx+Math.cos(ang)*rad,ay=yy+Math.sin(ang)*rad*.8;k?cc.lineTo(ax,ay):cc.moveTo(ax,ay)}cc.closePath();cc.fillStyle=`rgb(${shade+29},${shade+11},${shade})`;cc.fill();cc.strokeStyle='#30251e66';cc.lineWidth=1.5;cc.stroke();}
+ cc.restore();const g=cc.createLinearGradient(x,y,x,y+cell);g.addColorStop(0,'#d4b18a18');g.addColorStop(1,'#21181955');cc.fillStyle=g;cc.fillRect(x,y,cell,cell);
+ for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])if(open(c+dx,r+dy)){const bx=x+(dx===1?cell:0),by=y+(dy===1?cell:0);cc.strokeStyle='#2a211c';cc.lineWidth=5;cc.beginPath();cc.moveTo(bx,by);cc.lineTo(bx+(dy?cell:0),by+(dx?cell:0));cc.stroke()}}
 }
+lamps=spawnPoints().filter(n=>n.stands.some(s=>s.dy===-1)).filter((n,i)=>i%5===0).map(n=>({x:n.x,y:n.y+45}));}
+const fogCanvas=document.createElement('canvas');fogCanvas.width=W;fogCanvas.height=H;const fc=fogCanvas.getContext('2d');
+// Grid remains the source of visibility; smooth only the display mask.
+const maskCanvas=document.createElement('canvas');maskCanvas.width=W;maskCanvas.height=H;const mc=maskCanvas.getContext('2d');
+const softCanvas=document.createElement('canvas');softCanvas.width=W;softCanvas.height=H;const sc=softCanvas.getContext('2d');
+// Delay fading wall shadows briefly; floor visibility and interaction remain immediate.
+const WALL_SHADOW_DELAY=140, WALL_SHADOW_FADE=240;
+const wallMemory=new Map();
+function fog(now){
+ const x=p.x-cam.x,y=p.y-cam.y;
+ mc.clearRect(0,0,W,H);mc.fillStyle='#fff';
+ for(const k of visible){const c=k%tiles[0].length,r=Math.floor(k/tiles[0].length);if(!open(c,r))wallMemory.set(k,now);mc.fillRect(c*cell-cam.x,r*cell-cam.y,cell+.5,cell+.5)}
+ // Only the rock surface lingers, never hidden walkable areas or ore.
+ for(const [k,t] of wallMemory){if(visible.has(k))continue;const elapsed=now-t;if(elapsed>=WALL_SHADOW_DELAY+WALL_SHADOW_FADE){wallMemory.delete(k);continue}mc.globalAlpha=1-Math.max(0,elapsed-WALL_SHADOW_DELAY)/WALL_SHADOW_FADE;mc.fillRect(k%tiles[0].length*cell-cam.x,Math.floor(k/tiles[0].length)*cell-cam.y,cell+.5,cell+.5)}mc.globalAlpha=1;
+ sc.globalCompositeOperation='source-over';sc.clearRect(0,0,W,H);sc.filter='blur(16px)';sc.drawImage(maskCanvas,0,0);sc.filter='none';
+ // Keep the soft edge inside the visible grid, so hidden ore cannot leak through walls.
+ sc.globalCompositeOperation='destination-in';sc.drawImage(maskCanvas,0,0);
+ const g=sc.createRadialGradient(x,y,SIGHT*.60,x,y,SIGHT);g.addColorStop(0,'#fff');g.addColorStop(.55,'rgba(255,255,255,.65)');g.addColorStop(1,'rgba(255,255,255,0)');sc.fillStyle=g;sc.fillRect(0,0,W,H);sc.globalCompositeOperation='source-over';
+ fc.globalCompositeOperation='source-over';fc.fillStyle='#000';fc.fillRect(0,0,W,H);fc.globalCompositeOperation='destination-out';fc.drawImage(softCanvas,0,0);fc.globalCompositeOperation='source-over';ctx.drawImage(fogCanvas,cam.x,cam.y);
+}
+function wallOre(n){const wx=n.wallC,wy=n.wallR;if(!visible.has(wy*tiles[0].length+wx))return;const x=wx*cell,y=wy*cell;ctx.save();ctx.beginPath();ctx.rect(x,y,cell,cell);ctx.clip();const px=x+cell/2,py=y+cell-3;drawImage(n.asset,px,py,76,n.dx===1?-1:1,'brightness(.83) saturate(.82)');ctx.restore();const stand=miningStand(p,n);if(stand&&!mining.active)text('[E] '+n.name+' · '+n.hp,stand.x,stand.y-65,'#ffe3a0',17)}
+function drawCart(now){shadow(cart.x,cart.y,33,9);drawImage('cart-empty',cart.x,cart.y,72);if(!delivery)return;const elapsed=now-delivery.start;const step=120,flight=420,settled=Math.min(delivery.count,Math.max(0,Math.floor((elapsed-flight)/step)+1));const pileY=cart.y-48;for(let j=0;j<settled;j++){const name=delivery.items[j]||'stone';drawImage('ore-'+name,cart.x+((j%4)-1.5)*8,pileY-Math.floor(j/4)*5,19)}for(let j=settled;j<delivery.count;j++){const t=(elapsed-j*step)/flight;if(t<0||t>=1)continue;const x=delivery.from.x+(cart.x-delivery.from.x)*t,y=delivery.from.y+(pileY-delivery.from.y)*t-Math.sin(t*Math.PI)*55;drawImage('ore-'+(delivery.items[j]||'stone'),x,y,22)}if(elapsed>flight+(delivery.count-1)*step+900)delivery=null;}
+
 function draw(now){ctx.fillStyle='#22232d';ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(-cam.x,-cam.y);ctx.drawImage(cave,0,0);
- const c=map.collect;ctx.fillStyle='#bda17444';ctx.strokeStyle='#e9c989';ctx.lineWidth=3;ctx.setLineDash([10,7]);ctx.beginPath();ctx.ellipse(c.x,c.y,c.r,c.r*.65,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.setLineDash([]);text('COLLECT / WAREHOUSE',c.x,c.y+62);drawImage('bag',c.x-125,c.y-35,58);drawImage('logs',c.x+125,c.y-35,50);
- for(const [x,y] of [[1640,1320],[2040,1320],[440,360],[1160,360],[2200,360],[360,920],[1000,760],[1560,840]])lamp(x,y);
- const objects=[];for(const n of nodes)if(n.hp)objects.push({y:n.stand.y-20,fn:()=>{const x=n.x+n.dx*12,y=n.y+n.dy*12+22;drawImage(n.asset,x,y,61);if(distance(p,n.stand)<55&&walkable((p.x+n.stand.x)/2,(p.y+n.stand.y)/2)&&!mining.active)text('[E] '+n.name+' · '+n.hp,x,y-78,'#ffe3a0',17)}});
- objects.push({y:cart.y,fn:()=>{shadow(cart.x,cart.y,33,9);drawImage(mining.load?'cart-full':'cart-empty',cart.x,cart.y,72)}});
- objects.push({y:p.y,fn:()=>{shadow(p.x,p.y,23,7);const name=mining.phase==='mining'?`mine-${Math.floor((now-mining.start)/135)%6}`:p.walking?`walk-${Math.floor(now/110)%5}`:p.dir==='up'?'player-back':'player-idle';drawImage(name,p.x,p.y,115,p.face)}});
- objects.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());ctx.restore();
+ const c=map.collect;ctx.fillStyle='#bda17444';ctx.strokeStyle='#e9c989';ctx.lineWidth=3;ctx.setLineDash([10,7]);ctx.beginPath();ctx.ellipse(c.x,c.y,c.r,c.r*.65,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.setLineDash([]);text('COLLECT / WAREHOUSE',c.x,c.y+62);for(const e of exits())drawStairs(e);
+ for(const l of lamps)if(l.x>=cam.x-160&&l.x<=cam.x+W+160&&l.y>=cam.y-160&&l.y<=cam.y+H+160)lamp(l.x,l.y); 
+ for(const n of nodes)if(n.hp)wallOre(n);
+ const objects=[];objects.push({y:cart.y,fn:()=>drawCart(now)});
+ for(const s of slimes)if(s.hp)objects.push({y:s.y,fn:()=>drawSlime(s,now)});
+ objects.push({y:p.y,fn:()=>{shadow(p.x,p.y,23,7);const name=mining.phase==='mining'?`mine-${Math.floor((now-mining.start)/135)%6}`:p.walking?`walk-${Math.floor(now/110)%5}`:p.dir==='up'?'player-back':'player-idle';drawImage(name,p.x,p.y,115,p.face,now<hurtUntil?'brightness(1.4) saturate(1.5)':'none');ctx.fillStyle='#34272b';ctx.fillRect(p.x-25,p.y-124,50,6);ctx.fillStyle='#e45e62';ctx.fillRect(p.x-25,p.y-124,50*hp/100,6);if(now<attackUntil){ctx.strokeStyle='#ffdb9a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y-32,52,-Math.PI*.8,Math.PI*.4);ctx.stroke();}}});
+ objects.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());fog(now);ctx.restore();
  // overview map
- ctx.save();ctx.translate(W-168,14);ctx.fillStyle='#211d20dd';ctx.fillRect(0,0,154,110);for(let r=0;r<20;r++)for(let c=0;c<30;c++)if(open(c,r)){ctx.fillStyle='#987e62';ctx.fillRect(5+c*4.8,5+r*4.8,4.8,4.8)}ctx.fillStyle='#e8ce80';ctx.fillRect(5+map.collect.x/80*4.8-2,5+map.collect.y/80*4.8-2,5,5);ctx.fillStyle='#a6edff';ctx.beginPath();ctx.arc(5+p.x/80*4.8,5+p.y/80*4.8,3,0,Math.PI*2);ctx.fill();ctx.restore();}
-function render(){const active=mining.active;$('load').textContent=`${mining.load} / ${config.capacity}`;$('stored').textContent=`${mining.stored} / ${config.warehouse}`;$('dur').textContent=`${mining.dur}%`;$('bonus').textContent=`${Math.round(mining.bonus*100)}%`;$('minigame').hidden=!active;$('hit').disabled=mining.phase!=='timing';$('collect').disabled=false;$('action').textContent=inCollect()?'E — Collect':active?'กำลังขุด':'E — Interact';if(active){const m=$('minigame');m.style.left=`${Math.max(13,Math.min(87,(p.x-cam.x)/W*100))}%`;m.style.top=`${Math.max(25,(p.y-cam.y-135)/H*100)}%`;$('cursor').style.left=`${mining.position}%`;$('progress').style.width=`${mining.progress*100}%`;$('progressText').textContent=`${Math.floor(mining.progress*100)}%`;$('result').textContent=mining.result;$('result').style.color=mining.color}if(mining.notice){message=mining.notice;mining.notice=''}$('message').textContent=message;$('hint').textContent=active?(mining.phase==='timing'?'Space / Click — Timing':'กำลังขุด · ESC ยกเลิก'):inCollect()?'E — Collect':nearest()?'E — Mining':'WASD / Click — Move'}
-function follow(actor,steps,dt,speed=260){while(steps.length&&distance(actor,steps[0])<3)steps.shift();if(!steps.length)return false;const t=steps[0],d=distance(actor,t),k=Math.min(d,speed*dt);const nx=actor.x+(t.x-actor.x)/d*k,ny=actor.y+(t.y-actor.y)/d*k;if(walkable(nx,ny)){actor.x=nx;actor.y=ny;return true}return move(actor,t.x-actor.x,t.y-actor.y,dt)}
-function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!document.hidden){for(const n of nodes)if(!n.hp&&now>=n.respawn&&distance(p,n.stand)>100)roll(n);
+ ctx.save();ctx.translate(W-168,14);const ms=Math.min(144/tiles[0].length,100/tiles.length);ctx.fillStyle='#211d20dd';ctx.fillRect(0,0,154,110);for(let r=0;r<tiles.length;r++)for(let c=0;c<tiles[0].length;c++)if(open(c,r)&&visible.has(r*tiles[0].length+c)){ctx.fillStyle=visible.has(r*tiles[0].length+c)?'#987e62':'#51463d';ctx.fillRect(5+c*ms,5+r*ms,ms,ms)}if(sightContains(p,map.collect,open,cell)){ctx.fillStyle='#e8ce80';ctx.fillRect(5+map.collect.x/80*ms-2,5+map.collect.y/80*ms-2,5,5);}ctx.fillStyle='#a6edff';ctx.beginPath();ctx.arc(5+p.x/80*ms,5+p.y/80*ms,3,0,Math.PI*2);ctx.fill();ctx.restore();}
+let inventoryKey="";const itemsCatalog=id=>items[id]?.weight??0;
+function renderInventory(){const key=JSON.stringify([mining.cargo,mining.stock,mining.dur]);if(key===inventoryKey)return;inventoryKey=key;for(const [id,items] of [["bagItems",mining.cargo],["stockItems",mining.stock]]){const counts={};for(const item of items)counts[item]=(counts[item]||0)+1;$(id).replaceChildren();for(const [item,count] of Object.entries(counts)){const slot=document.createElement("div");slot.className="itemSlot";const img=document.createElement("img");img.src="./assets/"+ (paths["ore-"+item]||paths["ore-stone"]);img.alt=item;const label=document.createElement("span");label.textContent=item+" × "+count+" · "+((itemsCatalog(item)*count).toFixed(1))+" kg";slot.append(img,label);$(id).append(slot);}if(!items.length)$(id).textContent="ว่าง";}$("weight").textContent=`${mining.weight.toFixed(1)} / ${config.maxWeight} kg`;$("equipment").textContent=`Pickaxe × 1 · Durability ${mining.dur}%`;$("speed").textContent=Math.round(speedFactor(mining.weight)*100)+"%";}
+function render(){$("hp").textContent=`${hp} / 100`;$("hpBar").style.width=hp+"%";renderInventory();const active=mining.active;$('load').textContent=`${mining.load} / ${config.capacity}`;$('stored').textContent=`${mining.stored} / ${config.warehouse}`;$('dur').textContent=`${mining.dur}%`;$('bonus').textContent=`${Math.round(mining.bonus*100)}%`;$('minigame').hidden=!active;$('hit').disabled=mining.phase!=='timing';$('collect').disabled=false;$('action').textContent=inCollect()?'E — Collect':active?'กำลังขุด':'E — Interact';if(active){const m=$('minigame');m.style.left=`${Math.max(13,Math.min(87,(p.x-cam.x)/W*100))}%`;m.style.top=`${Math.max(25,(p.y-cam.y-135)/H*100)}%`;$('cursor').style.left=`${mining.position}%`;$('progress').style.width=`${mining.progress*100}%`;$('progressText').textContent=`${Math.floor(mining.progress*100)}%`;$('result').textContent=mining.result;$('result').style.color=mining.color}if(mining.notice){message=mining.notice;mining.notice=''}$('message').textContent=message;$('hint').textContent=active?(mining.phase==='timing'?'Space / Click — Timing':'กำลังขุด · ESC ยกเลิก'):inCollect()?'E — Collect':stairNear()?'E — '+stairLabel(stairNear()):nearest()?'E — Mining':'WASD / Click — Move'}
+function follow(actor,steps,dt,speed=260*speedFactor(mining.weight)){while(steps.length&&distance(actor,steps[0])<3)steps.shift();if(!steps.length)return false;const t=steps[0],d=distance(actor,t),k=Math.min(d,speed*dt);const nx=actor.x+(t.x-actor.x)/d*k,ny=actor.y+(t.y-actor.y)/d*k;if(walkable(nx,ny)){actor.x=nx;actor.y=ny;return true}return move(actor,t.x-actor.x,t.y-actor.y,dt,speed)}
+function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!document.hidden){for(const n of nodes)if(!n.hp&&now>=n.respawn&&n.stands.every(s=>distance(p,s)>100))roll(n,Math.random,floors.mine,floors.floor);
  let dx=+(keys.has('d')||keys.has('arrowright'))-+(keys.has('a')||keys.has('arrowleft')),dy=+(keys.has('s')||keys.has('arrowdown'))-+(keys.has('w')||keys.has('arrowup'));
- const old={...p};if(dx||dy){stop();p.walking=move(p,dx*1000,dy*1000,dt)}else if(route.length){p.walking=follow(p,route,dt);if(!p.walking&&route.length){route=[];message='เดินไปตำแหน่งนั้นไม่ได้'}}else p.walking=false;
+ if(!$('inventory').hidden){dx=0;dy=0;keys.clear();}const old={...p};if(dx||dy){stop();p.walking=move(p,dx*1000,dy*1000,dt,260*speedFactor(mining.weight))}else if(route.length){p.walking=follow(p,route,dt);if(!p.walking&&route.length){route=[];message='เดินไปตำแหน่งนั้นไม่ได้'}}else p.walking=false;
  dx=p.x-old.x;dy=p.y-old.y;if(dx)p.face=dx<0?-1:1;if(dx||dy)p.dir=Math.abs(dy)>Math.abs(dx)?(dy<0?'up':'down'):'side';
  if(collectPending&&inCollect())deliver();else if(collectPending&&!route.length){collectPending=false;message='เส้นทางไม่ถึงคลัง'}
+ if($("inventory").hidden)updateSlimes(slimes,p,now,dt,n=>damage(n,now));
  mining.update(now,dt);
- if(distance(p,cart)>75){if(!cartRoute.length||now>=cartPlan){cartRoute=pathfind(cart,{x:p.x,y:p.y});cartPlan=now+800}follow(cart,cartRoute,dt,300)}else cartRoute=[];
+ reveal();
  camera();draw(now);render()}requestAnimationFrame(frame)}
-canvas.addEventListener('click',e=>{canvas.focus();const b=canvas.getBoundingClientRect(),point={x:(e.clientX-b.left)*W/b.width+cam.x,y:(e.clientY-b.top)*H/b.height+cam.y};if(mining.phase==='timing'){hit();return}if(inCollect(point)){collect();return}stop();const n=nodes.find(n=>n.hp&&distance(point,n)<65);target=n?n.stand:point;if(!walkable(target.x,target.y)){message='เลือกพื้นที่เดินได้';return}route=pathfind(p,target);if(!route.length)message='ไม่พบเส้นทาง';else if(n)message='เดินเข้าหาสายแร่ — กด E เพื่อขุด';});
+canvas.addEventListener('click',e=>{if(!$('inventory').hidden)return;canvas.focus();const b=canvas.getBoundingClientRect(),point={x:(e.clientX-b.left)*W/b.width+cam.x,y:(e.clientY-b.top)*H/b.height+cam.y};if(mining.phase==='timing'){hit();return}const exit=exits().find(e=>distance(point,e)<65&&sightContains(p,e.stand,open,cell));if(exit){stop();route=pathfind(p,exit.stand);message='เดินไปทางบันได — กด E';return}if(inCollect(point)&&sightContains(p,point,open,cell)){collect();return}stop();const n=nodes.find(n=>n.hp&&visible.has(n.wallR*tiles[0].length+n.wallC)&&distance(point,n)<65);target=n?n.stands.filter(s=>sightContains(p,s,open,cell)).map(s=>({s,path:pathfind(p,s)})).filter(a=>a.path.length).sort((a,b)=>a.path.length-b.path.length||distance(p,a.s)-distance(p,b.s))[0]?.s:point;if(!target){message='ไม่พบด้านที่เดินเข้าถึงได้';return}if(!sightContains(p,target,open,cell)||!walkable(target.x,target.y)){message='เลือกพื้นที่เดินได้';return}route=pathfind(p,target);if(!route.length)message='ไม่พบเส้นทาง';else if(n)message='เดินเข้าหาสายแร่ — กด E เพื่อขุด';});
 const codeMap={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'};
 window.addEventListener('keydown',e=>{
+ if(!$('inventory').hidden && !['KeyI','Escape'].includes(e.code))return;
  if(e.target instanceof HTMLElement && (e.target.matches('input,textarea,select')||e.target.isContentEditable))return;
  const k=codeMap[e.code];
  if(k){e.preventDefault();keys.add(k);return}
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)hit()}
+ else if(e.code==='KeyF'&&!e.repeat){e.preventDefault();strike()}
  else if(e.code==='KeyE'&&!e.repeat){e.preventDefault();interact()}
- else if(e.code==='Escape'){e.preventDefault();stop()}
+ else if(e.code==='KeyI'&&!e.repeat){e.preventDefault();toggleInventory()}else if(e.code==='Escape'){e.preventDefault();$('inventory').hidden=true;stop()}
 },true);
 window.addEventListener('keyup',e=>{const k=codeMap[e.code];if(k)keys.delete(k)},true);
 window.addEventListener('blur',()=>{keys.clear();stop()});
@@ -97,5 +140,7 @@ for(const b of document.querySelectorAll('[data-move]')){
  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(k)});
  for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(k));
 }
-$('action').onclick=()=>{interact();canvas.focus()};$('hit').onclick=()=>{hit();canvas.focus()};$('track').onclick=hit;$('collect').onclick=()=>{collect();canvas.focus()};$('reset').onclick=()=>{reset();canvas.focus()};
-reset();canvas.focus();requestAnimationFrame(frame);
+$('attack').onclick=()=>{strike();canvas.focus()};$('action').onclick=()=>{interact();canvas.focus()};$('hit').onclick=()=>{hit();canvas.focus()};$('track').onclick=hit;$('collect').onclick=()=>{collect();canvas.focus()};$('reset').onclick=()=>{reset();canvas.focus()};
+$('mineSelect').addEventListener('change',()=>{const i=Number($('mineSelect').value);if(floors.floor!==1||!inCollect()||mining.active||delivery){$('mineSelect').value=String(floors.mine);message='เปลี่ยนเหมืองได้ที่ Collect ชั้น 1 หลังส่งแร่เสร็จ';return;}if(floors.choose(i))enterFloor();canvas.focus();});
+$('reenter').onclick=()=>{if(floors.floor!==1||!inCollect()||mining.active||delivery){message='กลับจุด Collect ชั้น 1 ก่อนเข้าเหมืองใหม่';return;}enterFloor();canvas.focus();};
+function toggleInventory(){const panel=$('inventory');panel.hidden=!panel.hidden;keys.clear();stop();if(panel.hidden)canvas.focus();} $('inventoryButton').onclick=toggleInventory;$('closeInventory').onclick=toggleInventory;reset();canvas.focus();requestAnimationFrame(frame);

@@ -1,0 +1,8 @@
+PASS: connected map, wall sockets, movement, timing, cancellation, one round, capacity, partial collect
+PASS: sight radius, wall occlusion, ore transfer inventory
+PASS: unique wall deposits, all open faces, blocked wall rejected; 38 multi-face sockets
+PASS: shared deposit HP across mining faces
+PASS: 2–5 floors, transitions, reroll, mine selection, stairs reachable
+PASS: 30 generated connected caves, varied dimensions, stairs, inventory and movement load
+PASS: varied cave types, room counts, weight limit and derived inventory
+PASS: 60 caves, entrance collection, enemy spawning, melee cooldown, damage and defeated enemy
