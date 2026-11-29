@@ -42,3 +42,9 @@ Complete user-provided pack retained at assets/outdoor/fantasy-pack (127 individ
 - Town 3200×2400: seven decorative houses (reused tavern variants), five service markers, plazas and clustered props.
 - Terrain uses cached procedural colour patches and individual small paving stones, not mirrored texture strips. Original asset pack retained.
 - Tests: see tests/results.txt. Browser visual acceptance not performed.
+
+## V4.4.9 — Gate placement
+Exterior city gate and modular wall now anchor the town portal at the end of the forest road. The town arrival and return portal are at the city gate, not a detached road marker. Bridge approach and river collision follow the diagonal bridge more closely. No changes to mining or saved data. Browser visual validation is still required.
+
+## V4.4.11b — Grid & Anchor Fix
+Existing artwork retained. Outdoor footprints and entrance markers share the 80px grid; visual size is independent. Main building labels above sprites. Roads reserve space before decoration, and the bridge is rendered once on the terrain layer. G cycles grid/debug. Tests in tests/results.txt were run with Node; browser visuals are not validated. Door offsets are estimated from the visible sprite, not pixel-perfect measurements.
