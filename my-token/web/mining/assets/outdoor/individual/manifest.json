@@ -1,0 +1,802 @@
+[
+  {
+    "name": "mine",
+    "path": "buildings/mine.png",
+    "width": 733,
+    "height": 370,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      0,
+      0,
+      733,
+      366
+    ]
+  },
+  {
+    "name": "inn",
+    "path": "buildings/inn.png",
+    "width": 394,
+    "height": 346,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      733,
+      0,
+      1135,
+      351
+    ]
+  },
+  {
+    "name": "smith",
+    "path": "buildings/smith.png",
+    "width": 402,
+    "height": 357,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1135,
+      0,
+      1536,
+      359
+    ]
+  },
+  {
+    "name": "gate",
+    "path": "buildings/gate.png",
+    "width": 577,
+    "height": 274,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      0,
+      362,
+      583,
+      628
+    ]
+  },
+  {
+    "name": "auction",
+    "path": "buildings/auction.png",
+    "width": 483,
+    "height": 293,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      583,
+      350,
+      1076,
+      638
+    ]
+  },
+  {
+    "name": "bar",
+    "path": "buildings/bar.png",
+    "width": 455,
+    "height": 276,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1076,
+      365,
+      1536,
+      641
+    ]
+  },
+  {
+    "name": "tree1",
+    "path": "nature/tree1.png",
+    "width": 150,
+    "height": 158,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      0,
+      626,
+      151,
+      779
+    ]
+  },
+  {
+    "name": "tree2",
+    "path": "nature/tree2.png",
+    "width": 117,
+    "height": 150,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      151,
+      630,
+      260,
+      779
+    ]
+  },
+  {
+    "name": "tree3",
+    "path": "nature/tree3.png",
+    "width": 131,
+    "height": 151,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      260,
+      630,
+      383,
+      779
+    ]
+  },
+  {
+    "name": "tree4",
+    "path": "nature/tree4.png",
+    "width": 115,
+    "height": 158,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      383,
+      625,
+      490,
+      779
+    ]
+  },
+  {
+    "name": "bush1",
+    "path": "nature/bush1.png",
+    "width": 100,
+    "height": 73,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      490,
+      677,
+      582,
+      758
+    ]
+  },
+  {
+    "name": "bush2",
+    "path": "nature/bush2.png",
+    "width": 95,
+    "height": 85,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      582,
+      674,
+      669,
+      758
+    ]
+  },
+  {
+    "name": "flowers",
+    "path": "nature/flowers.png",
+    "width": 96,
+    "height": 85,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      669,
+      674,
+      757,
+      758
+    ]
+  },
+  {
+    "name": "berry-bush",
+    "path": "nature/berry-bush.png",
+    "width": 77,
+    "height": 61,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      757,
+      683,
+      830,
+      758
+    ]
+  },
+  {
+    "name": "rock",
+    "path": "nature/rock.png",
+    "width": 122,
+    "height": 89,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      830,
+      665,
+      946,
+      758
+    ]
+  },
+  {
+    "name": "crystal-blue",
+    "path": "nature/crystal-blue.png",
+    "width": 80,
+    "height": 79,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      946,
+      665,
+      1022,
+      750
+    ]
+  },
+  {
+    "name": "crystal-purple",
+    "path": "nature/crystal-purple.png",
+    "width": 71,
+    "height": 59,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1022,
+      683,
+      1090,
+      750
+    ]
+  },
+  {
+    "name": "crystal-gold",
+    "path": "nature/crystal-gold.png",
+    "width": 69,
+    "height": 60,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1090,
+      683,
+      1160,
+      750
+    ]
+  },
+  {
+    "name": "stump",
+    "path": "nature/stump.png",
+    "width": 76,
+    "height": 55,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1160,
+      683,
+      1234,
+      750
+    ]
+  },
+  {
+    "name": "log",
+    "path": "nature/log.png",
+    "width": 99,
+    "height": 59,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1234,
+      683,
+      1333,
+      750
+    ]
+  },
+  {
+    "name": "fence",
+    "path": "props/fence.png",
+    "width": 90,
+    "height": 56,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1333,
+      678,
+      1425,
+      743
+    ]
+  },
+  {
+    "name": "rope-fence",
+    "path": "props/rope-fence.png",
+    "width": 102,
+    "height": 61,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1425,
+      675,
+      1536,
+      743
+    ]
+  },
+  {
+    "name": "stall-red",
+    "path": "props/stall-red.png",
+    "width": 114,
+    "height": 119,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      0,
+      895,
+      121,
+      1024
+    ]
+  },
+  {
+    "name": "stall-blue",
+    "path": "props/stall-blue.png",
+    "width": 111,
+    "height": 119,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      121,
+      892,
+      230,
+      1024
+    ]
+  },
+  {
+    "name": "stall-cream",
+    "path": "props/stall-cream.png",
+    "width": 116,
+    "height": 121,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      230,
+      892,
+      347,
+      1024
+    ]
+  },
+  {
+    "name": "crates",
+    "path": "props/crates.png",
+    "width": 99,
+    "height": 96,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      347,
+      905,
+      447,
+      1010
+    ]
+  },
+  {
+    "name": "barrel-small",
+    "path": "props/barrel-small.png",
+    "width": 58,
+    "height": 69,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      447,
+      925,
+      501,
+      1010
+    ]
+  },
+  {
+    "name": "barrel-large",
+    "path": "props/barrel-large.png",
+    "width": 63,
+    "height": 75,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      501,
+      922,
+      564,
+      1010
+    ]
+  },
+  {
+    "name": "sacks",
+    "path": "props/sacks.png",
+    "width": 94,
+    "height": 79,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      564,
+      918,
+      655,
+      1010
+    ]
+  },
+  {
+    "name": "cart",
+    "path": "props/cart.png",
+    "width": 108,
+    "height": 98,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      655,
+      905,
+      762,
+      1010
+    ]
+  },
+  {
+    "name": "sign",
+    "path": "props/sign.png",
+    "width": 75,
+    "height": 114,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      762,
+      895,
+      840,
+      1015
+    ]
+  },
+  {
+    "name": "banner",
+    "path": "props/banner.png",
+    "width": 74,
+    "height": 135,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      840,
+      879,
+      920,
+      1015
+    ]
+  },
+  {
+    "name": "lamp",
+    "path": "props/lamp.png",
+    "width": 48,
+    "height": 128,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      920,
+      882,
+      980,
+      1015
+    ]
+  },
+  {
+    "name": "stone-lamp",
+    "path": "props/stone-lamp.png",
+    "width": 61,
+    "height": 106,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      980,
+      905,
+      1064,
+      1015
+    ]
+  },
+  {
+    "name": "notice-large",
+    "path": "props/notice-large.png",
+    "width": 118,
+    "height": 131,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1064,
+      879,
+      1185,
+      1015
+    ]
+  },
+  {
+    "name": "notice-small",
+    "path": "props/notice-small.png",
+    "width": 77,
+    "height": 101,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1185,
+      905,
+      1274,
+      1015
+    ]
+  },
+  {
+    "name": "rail-straight",
+    "path": "props/rail-straight.png",
+    "width": 115,
+    "height": 104,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1274,
+      905,
+      1388,
+      1015
+    ]
+  },
+  {
+    "name": "rail-curve",
+    "path": "props/rail-curve.png",
+    "width": 135,
+    "height": 112,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1388,
+      890,
+      1536,
+      1015
+    ]
+  },
+  {
+    "name": "grass-tile1",
+    "path": "terrain/grass-tile1.png",
+    "width": 115,
+    "height": 89,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      0,
+      783,
+      116,
+      875
+    ]
+  },
+  {
+    "name": "grass-tile2",
+    "path": "terrain/grass-tile2.png",
+    "width": 113,
+    "height": 91,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      116,
+      783,
+      221,
+      875
+    ]
+  },
+  {
+    "name": "stone-tile1",
+    "path": "terrain/stone-tile1.png",
+    "width": 113,
+    "height": 89,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      221,
+      783,
+      326,
+      875
+    ]
+  },
+  {
+    "name": "stone-tile2",
+    "path": "terrain/stone-tile2.png",
+    "width": 112,
+    "height": 88,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      326,
+      783,
+      430,
+      875
+    ]
+  },
+  {
+    "name": "dirt-tile",
+    "path": "terrain/dirt-tile.png",
+    "width": 107,
+    "height": 83,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      430,
+      783,
+      529,
+      875
+    ]
+  },
+  {
+    "name": "river-bank",
+    "path": "water/river-bank.png",
+    "width": 104,
+    "height": 96,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      529,
+      776,
+      626,
+      875
+    ]
+  },
+  {
+    "name": "waterfall",
+    "path": "water/waterfall.png",
+    "width": 102,
+    "height": 94,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      626,
+      776,
+      725,
+      875
+    ]
+  },
+  {
+    "name": "water-tile",
+    "path": "water/water-tile.png",
+    "width": 107,
+    "height": 84,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      725,
+      785,
+      825,
+      875
+    ]
+  },
+  {
+    "name": "water-lilies",
+    "path": "water/water-lilies.png",
+    "width": 117,
+    "height": 87,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      825,
+      783,
+      942,
+      875
+    ]
+  },
+  {
+    "name": "bridge-stone",
+    "path": "water/bridge-stone.png",
+    "width": 207,
+    "height": 133,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      942,
+      760,
+      1155,
+      894
+    ]
+  },
+  {
+    "name": "bridge-wood",
+    "path": "water/bridge-wood.png",
+    "width": 170,
+    "height": 121,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1155,
+      755,
+      1337,
+      888
+    ]
+  },
+  {
+    "name": "dock",
+    "path": "water/dock.png",
+    "width": 188,
+    "height": 134,
+    "anchor": [
+      0.5,
+      1
+    ],
+    "sourceRect": [
+      1337,
+      755,
+      1536,
+      890
+    ]
+  }
+]

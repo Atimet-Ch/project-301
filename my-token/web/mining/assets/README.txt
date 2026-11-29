@@ -1,0 +1,1 @@
+Extracted from supplied original image. RGBA PNG, 6 px transparent padding. Animation frames are individual crops, not aligned sprite sheets. Effects with several fragments are grouped. Inspect alpha edges before production.

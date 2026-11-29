@@ -1,0 +1,662 @@
+[
+  {
+    "file": "characters/base/player_full.png",
+    "width": 235,
+    "height": 448,
+    "source_box": [
+      0,
+      0,
+      256,
+      493
+    ]
+  },
+  {
+    "file": "characters/idle/idle_front.png",
+    "width": 100,
+    "height": 171,
+    "source_box": [
+      257,
+      0,
+      375,
+      186
+    ]
+  },
+  {
+    "file": "characters/idle/idle_front_alt.png",
+    "width": 100,
+    "height": 170,
+    "source_box": [
+      375,
+      0,
+      483,
+      186
+    ]
+  },
+  {
+    "file": "characters/idle/idle_back_side.png",
+    "width": 100,
+    "height": 170,
+    "source_box": [
+      483,
+      0,
+      590,
+      186
+    ]
+  },
+  {
+    "file": "characters/idle/idle_back_alt.png",
+    "width": 101,
+    "height": 169,
+    "source_box": [
+      590,
+      0,
+      701,
+      186
+    ]
+  },
+  {
+    "file": "characters/idle/idle_back.png",
+    "width": 99,
+    "height": 169,
+    "source_box": [
+      701,
+      0,
+      816,
+      186
+    ]
+  },
+  {
+    "file": "characters/walk/walk_01.png",
+    "width": 107,
+    "height": 157,
+    "source_box": [
+      252,
+      187,
+      369,
+      352
+    ]
+  },
+  {
+    "file": "characters/walk/walk_02.png",
+    "width": 108,
+    "height": 156,
+    "source_box": [
+      369,
+      187,
+      481,
+      352
+    ]
+  },
+  {
+    "file": "characters/walk/walk_03.png",
+    "width": 102,
+    "height": 155,
+    "source_box": [
+      481,
+      187,
+      596,
+      352
+    ]
+  },
+  {
+    "file": "characters/walk/walk_04.png",
+    "width": 104,
+    "height": 158,
+    "source_box": [
+      596,
+      187,
+      707,
+      352
+    ]
+  },
+  {
+    "file": "characters/walk/walk_05.png",
+    "width": 104,
+    "height": 157,
+    "source_box": [
+      707,
+      187,
+      835,
+      352
+    ]
+  },
+  {
+    "file": "characters/mine/mine_01.png",
+    "width": 117,
+    "height": 150,
+    "source_box": [
+      252,
+      353,
+      378,
+      524
+    ]
+  },
+  {
+    "file": "characters/mine/mine_02.png",
+    "width": 92,
+    "height": 155,
+    "source_box": [
+      378,
+      353,
+      479,
+      524
+    ]
+  },
+  {
+    "file": "characters/mine/mine_03.png",
+    "width": 97,
+    "height": 151,
+    "source_box": [
+      479,
+      353,
+      573,
+      524
+    ]
+  },
+  {
+    "file": "characters/mine/mine_04.png",
+    "width": 148,
+    "height": 132,
+    "source_box": [
+      573,
+      353,
+      710,
+      524
+    ]
+  },
+  {
+    "file": "characters/mine/mine_05.png",
+    "width": 133,
+    "height": 143,
+    "source_box": [
+      710,
+      353,
+      838,
+      524
+    ]
+  },
+  {
+    "file": "characters/mine/mine_06.png",
+    "width": 125,
+    "height": 155,
+    "source_box": [
+      838,
+      353,
+      965,
+      524
+    ]
+  },
+  {
+    "file": "rocks/rock_plain.png",
+    "width": 218,
+    "height": 175,
+    "source_box": [
+      853,
+      0,
+      1080,
+      197
+    ]
+  },
+  {
+    "file": "rocks/rock_crystal.png",
+    "width": 207,
+    "height": 177,
+    "source_box": [
+      1080,
+      0,
+      1291,
+      197
+    ]
+  },
+  {
+    "file": "rocks/rock_cracked.png",
+    "width": 222,
+    "height": 176,
+    "source_box": [
+      1291,
+      0,
+      1510,
+      197
+    ]
+  },
+  {
+    "file": "rocks/rock_break.png",
+    "width": 248,
+    "height": 157,
+    "source_box": [
+      1510,
+      0,
+      1774,
+      197
+    ]
+  },
+  {
+    "file": "effects/swing_01.png",
+    "width": 118,
+    "height": 75,
+    "source_box": [
+      848,
+      205,
+      988,
+      333
+    ]
+  },
+  {
+    "file": "effects/swing_02.png",
+    "width": 108,
+    "height": 84,
+    "source_box": [
+      988,
+      205,
+      1109,
+      333
+    ]
+  },
+  {
+    "file": "effects/impact.png",
+    "width": 99,
+    "height": 101,
+    "source_box": [
+      1109,
+      205,
+      1222,
+      333
+    ]
+  },
+  {
+    "file": "effects/debris.png",
+    "width": 230,
+    "height": 96,
+    "source_box": [
+      1222,
+      205,
+      1458,
+      333
+    ]
+  },
+  {
+    "file": "effects/dust.png",
+    "width": 158,
+    "height": 111,
+    "source_box": [
+      1458,
+      205,
+      1617,
+      333
+    ]
+  },
+  {
+    "file": "effects/ground_hit.png",
+    "width": 145,
+    "height": 86,
+    "source_box": [
+      1617,
+      205,
+      1774,
+      333
+    ]
+  },
+  {
+    "file": "ui/bubble_pickaxe.png",
+    "width": 101,
+    "height": 91,
+    "source_box": [
+      1005,
+      360,
+      1115,
+      465
+    ]
+  },
+  {
+    "file": "ui/key_e.png",
+    "width": 77,
+    "height": 76,
+    "source_box": [
+      1121,
+      379,
+      1217,
+      463
+    ]
+  },
+  {
+    "file": "ui/bubble_alert.png",
+    "width": 91,
+    "height": 84,
+    "source_box": [
+      1008,
+      466,
+      1116,
+      551
+    ]
+  },
+  {
+    "file": "ui/progress_bar.png",
+    "width": 442,
+    "height": 48,
+    "source_box": [
+      1252,
+      361,
+      1713,
+      425
+    ]
+  },
+  {
+    "file": "ui/timing_bar.png",
+    "width": 455,
+    "height": 96,
+    "source_box": [
+      1248,
+      425,
+      1721,
+      519
+    ]
+  },
+  {
+    "file": "ores/stone.png",
+    "width": 131,
+    "height": 116,
+    "source_box": [
+      0,
+      544,
+      143,
+      687
+    ]
+  },
+  {
+    "file": "ores/coal.png",
+    "width": 116,
+    "height": 107,
+    "source_box": [
+      143,
+      544,
+      257,
+      687
+    ]
+  },
+  {
+    "file": "ores/copper.png",
+    "width": 118,
+    "height": 115,
+    "source_box": [
+      257,
+      544,
+      371,
+      687
+    ]
+  },
+  {
+    "file": "ores/silver.png",
+    "width": 109,
+    "height": 112,
+    "source_box": [
+      371,
+      544,
+      476,
+      687
+    ]
+  },
+  {
+    "file": "ores/gold.png",
+    "width": 118,
+    "height": 112,
+    "source_box": [
+      476,
+      544,
+      592,
+      687
+    ]
+  },
+  {
+    "file": "ores/crystal_blue.png",
+    "width": 120,
+    "height": 134,
+    "source_box": [
+      592,
+      544,
+      711,
+      687
+    ]
+  },
+  {
+    "file": "ores/crystal_purple.png",
+    "width": 115,
+    "height": 127,
+    "source_box": [
+      711,
+      544,
+      821,
+      687
+    ]
+  },
+  {
+    "file": "ores/crystal_red.png",
+    "width": 108,
+    "height": 120,
+    "source_box": [
+      821,
+      544,
+      927,
+      687
+    ]
+  },
+  {
+    "file": "ores/crystal_green.png",
+    "width": 117,
+    "height": 107,
+    "source_box": [
+      927,
+      544,
+      1047,
+      687
+    ]
+  },
+  {
+    "file": "tools/pickaxe.png",
+    "width": 118,
+    "height": 128,
+    "source_box": [
+      1057,
+      544,
+      1189,
+      692
+    ]
+  },
+  {
+    "file": "tools/hammer.png",
+    "width": 102,
+    "height": 132,
+    "source_box": [
+      1189,
+      544,
+      1290,
+      692
+    ]
+  },
+  {
+    "file": "tools/shovel.png",
+    "width": 122,
+    "height": 128,
+    "source_box": [
+      1290,
+      544,
+      1421,
+      692
+    ]
+  },
+  {
+    "file": "tools/lantern.png",
+    "width": 93,
+    "height": 140,
+    "source_box": [
+      1421,
+      544,
+      1530,
+      692
+    ]
+  },
+  {
+    "file": "tools/rope.png",
+    "width": 102,
+    "height": 121,
+    "source_box": [
+      1530,
+      544,
+      1640,
+      692
+    ]
+  },
+  {
+    "file": "tools/crystal_shard.png",
+    "width": 119,
+    "height": 128,
+    "source_box": [
+      1640,
+      544,
+      1774,
+      692
+    ]
+  },
+  {
+    "file": "carts/cart_empty.png",
+    "width": 154,
+    "height": 145,
+    "source_box": [
+      0,
+      698,
+      158,
+      860
+    ]
+  },
+  {
+    "file": "carts/cart_stone.png",
+    "width": 154,
+    "height": 145,
+    "source_box": [
+      158,
+      698,
+      310,
+      860
+    ]
+  },
+  {
+    "file": "carts/cart_gold.png",
+    "width": 151,
+    "height": 146,
+    "source_box": [
+      310,
+      698,
+      462,
+      860
+    ]
+  },
+  {
+    "file": "carts/cart_blue.png",
+    "width": 145,
+    "height": 150,
+    "source_box": [
+      462,
+      698,
+      602,
+      860
+    ]
+  },
+  {
+    "file": "carts/cart_purple.png",
+    "width": 146,
+    "height": 148,
+    "source_box": [
+      602,
+      698,
+      747,
+      860
+    ]
+  },
+  {
+    "file": "items/bag.png",
+    "width": 133,
+    "height": 139,
+    "source_box": [
+      747,
+      698,
+      880,
+      869
+    ]
+  },
+  {
+    "file": "items/backpack.png",
+    "width": 134,
+    "height": 134,
+    "source_box": [
+      880,
+      698,
+      1014,
+      869
+    ]
+  },
+  {
+    "file": "items/helmet.png",
+    "width": 138,
+    "height": 107,
+    "source_box": [
+      1014,
+      698,
+      1155,
+      869
+    ]
+  },
+  {
+    "file": "items/map.png",
+    "width": 140,
+    "height": 147,
+    "source_box": [
+      1155,
+      698,
+      1294,
+      869
+    ]
+  },
+  {
+    "file": "items/compass.png",
+    "width": 113,
+    "height": 134,
+    "source_box": [
+      1294,
+      698,
+      1412,
+      869
+    ]
+  },
+  {
+    "file": "items/potion.png",
+    "width": 70,
+    "height": 113,
+    "source_box": [
+      1412,
+      698,
+      1486,
+      869
+    ]
+  },
+  {
+    "file": "items/logs_01.png",
+    "width": 125,
+    "height": 107,
+    "source_box": [
+      1486,
+      698,
+      1607,
+      869
+    ]
+  },
+  {
+    "file": "items/logs_02.png",
+    "width": 159,
+    "height": 122,
+    "source_box": [
+      1607,
+      698,
+      1774,
+      869
+    ]
+  }
+]
