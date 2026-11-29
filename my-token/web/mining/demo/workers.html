@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ทะเบียนคนงาน | SKB CAVERN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../ui/inn/workers.css">
+</head>
+<body>
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M14 9.5c-1-2-4-1.5-4 .5s4 1 4 3-3 2.5-4 .5"/></symbol>
+    <symbol id="icon-warehouse" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6v10H3zM7 20v-8h10v8M9 15h6M9 18h6"/></symbol>
+    <symbol id="icon-pick" viewBox="0 0 24 24"><path d="M4 20 17 7M10 5c4-3 8-2 10 3M5 8c3-4 7-5 10-4"/></symbol>
+    <symbol id="icon-ore" viewBox="0 0 24 24"><path d="m12 3 7 4 1 8-4 6H8l-4-6 1-8 7-4ZM5 7l7 3 7-3M12 10l-2 5 2 6M12 10l4 4-4 7"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 48 48"><path d="M24 3 40 9v13c0 11-7 19-16 23C15 41 8 33 8 22V9z"/><path d="M12 12 24 7l12 5v10c0 9-5 15-12 18-7-3-12-9-12-18zM16 31 30 16M32 31 18 16M16 15c3-3 6-4 9-3M23 12c4-1 7 0 9 3"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="top-inner">
+      <div class="top-left">
+        <a class="back" href="../index.html"><span aria-hidden="true">‹</span> กลับสู่เมืองเหมือง</a>
+        <span class="brand"><span aria-hidden="true">◆</span> SKB CAVERN · THE MINERS' GUILD</span>
+      </div>
+      <div class="top-right">
+        <div class="pill"><svg class="icon"><use href="#icon-coin"/></svg><span>เงินทดลอง:</span> <strong id="balance"></strong></div>
+        <div class="pill"><svg class="icon"><use href="#icon-warehouse"/></svg><span>คลังแร่:</span> <strong id="warehouse-total"></strong></div>
+        <button id="manual-mine" class="button gold" type="button" title="เดโม: เพิ่มถ่านหิน 1 ชิ้นเข้าคลัง">
+          <svg class="icon"><use href="#icon-pick"/></svg> ขุดมือ (+Manual)
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="registry">
+    <div class="heading">
+      <svg class="crest" aria-hidden="true"><use href="#icon-shield"/></svg>
+      <span class="eyebrow">SKB CAVERN · THE MINERS' GUILD</span>
+      <h1>ทะเบียนคนงาน</h1>
+      <p>โรงเตี๊ยมแห่งหุบเขา · สมุดบันทึกของหัวหน้าเหมือง</p>
+      <div class="divider" aria-hidden="true"><i></i><b>◆</b><i></i></div>
+      <p id="status" role="status" aria-live="polite">เปิดสมุดทะเบียนหัวหน้าเหมือง · พร้อมรับสิทธิ์เหมืองและว่าจ้างคนงาน</p>
+    </div>
+    <div class="ledger">
+      <section class="card mine-section" aria-labelledby="mine-title">
+        <div class="section-top"><p class="section-number">I · THE CLAIM</p><span id="mine-count"></span></div>
+        <h2 id="mine-title">สิทธิ์เหมือง</h2>
+        <p class="description">รับสิทธิ์ตามลำดับ เพื่อเปิดเส้นทางและจุดตั้งรถเข็นสู่เหมืองถัดไป</p>
+        <div id="mines" class="slot-list"></div>
+      </section>
+      <section class="card workers-section" aria-labelledby="hire-title">
+        <div class="section-top"><p class="section-number">II · THE INN</p><span>อัตราผลิตต่อชั่วโมง</span></div>
+        <h2 id="hire-title">จ้างคนงาน</h2>
+        <p class="description">สัญญามีอายุจำกัด 1 ชั่วโมง และใช้โควตาคนงานในสังกัดของบัญชี</p>
+        <div id="hires" class="slot-list"></div>
+        <div class="subheading"><h3>คนงานในสังกัด <span id="worker-count"></span></h3><span>ผูกเหมืองและรถเข็นแยกคน</span></div>
+        <div id="workers" class="slot-list"></div>
+      </section>
+      <section class="card carts-section" aria-labelledby="cart-title">
+        <div class="section-top"><p class="section-number">III · THE WORKSHOP</p><span>อัปเกรดสำเร็จ 100%</span></div>
+        <h2 id="cart-title">รถเข็นและคลัง</h2>
+        <p class="description">รถแต่ละคันประจำเหมืองเดียว เก็บแร่และอัปเกรดความจุแยกกัน</p>
+        <div id="cart-create"></div>
+        <div id="carts" class="slot-list"></div>
+        <div class="subheading"><h3>คลังทดลอง <span id="warehouse-count"></span></h3><button id="sell-all" class="button small" type="button">ขายแร่ทั้งหมด</button></div>
+        <div id="warehouse" class="ore-grid"></div>
+        <p class="demo-note">ราคาขายทดลอง/ชิ้น: ถ่าน 1 · ทองแดง 2 · เหล็ก 3 · เงิน 5 · คริสตัล 8</p>
+      </section>
+    </div>
+    <footer class="footer">
+      <span id="connection"></span>
+      <button id="toggle-online" class="button small" type="button"></button>
+      <button id="simulate-offline" class="button small" type="button">จำลองออฟไลน์ +1 ชม.</button>
+      <span>ออฟไลน์: สัญญาลด 25% · ไม่ผลิตแร่</span>
+      <span class="demo-note">เดโมแยกจากเกม · ไม่มีมูลค่าจริง · รีโหลดแล้วข้อมูลหาย</span>
+    </footer>
+  </main>
+  <script type="module" src="../ui/inn/workers.js"></script>
+</body>
+</html>
