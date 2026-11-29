@@ -1,0 +1,21 @@
+{
+  "timing": {
+    "sweepMs": 1800,
+    "resultMs": 1200,
+    "minIntervalMs": 30000,
+    "maxIntervalMs": 65000,
+    "startOffsetMax": 28,
+    "target": 50,
+    "good": {"radius": 15, "bonus": 0.01},
+    "perfect": {"radius": 5, "bonus": 0.04}
+  },
+  "starterPickaxe": "wooden",
+  "pickaxes": [
+    {"id": "wooden", "name": "Wooden", "roundMs": 600000, "durability": 100, "wear": 4},
+    {"id": "stone", "name": "Stone", "roundMs": 480000, "durability": 100, "wear": 4},
+    {"id": "copper", "name": "Copper", "roundMs": 360000, "durability": 100, "wear": 4},
+    {"id": "iron", "name": "Iron", "roundMs": 240000, "durability": 100, "wear": 4},
+    {"id": "silver", "name": "Silver", "roundMs": 120000, "durability": 100, "wear": 4},
+    {"id": "crystal", "name": "Crystal", "roundMs": 60000, "durability": 100, "wear": 4}
+  ]
+}

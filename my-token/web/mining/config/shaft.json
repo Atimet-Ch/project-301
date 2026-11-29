@@ -1,0 +1,28 @@
+{
+  "dropChance": 0.4,
+  "parts": [
+    {"id": "cog", "name": "Gear Cog", "weight": 45},
+    {"id": "axle", "name": "Axle Pin", "weight": 35},
+    {"id": "bearing", "name": "Ball Bearing", "weight": 20}
+  ],
+  "biomes": [
+    {"name": "Stone Quarry", "depths": [0, 20, 40], "requiredTier": 1, "weights": [50, 30, 15, 4, 1], "ground": "#8b735b", "edge": "#6c5141", "wall": "#302b30"},
+    {"name": "Copperworks", "depths": [70, 100, 130], "requiredTier": 2, "weights": [18, 55, 20, 6, 1], "ground": "#876742", "edge": "#74513a", "wall": "#332923"},
+    {"name": "Iron Caverns", "depths": [170, 210, 250], "requiredTier": 3, "weights": [15, 25, 45, 12, 3], "ground": "#687984", "edge": "#4c616b", "wall": "#232f37"},
+    {"name": "Silver Grotto", "depths": [300, 350, 400], "requiredTier": 4, "weights": [8, 14, 24, 47, 7], "ground": "#7e818e", "edge": "#5b5c73", "wall": "#302d3f"},
+    {"name": "Crystal Hollow", "depths": [460, 520, 580], "requiredTier": 5, "weights": [5, 10, 15, 25, 45], "ground": "#676482", "edge": "#544467", "wall": "#2c253e"}
+  ],
+  "cartTiers": [
+    {"name": "Starter", "capacity": 10, "asset": "cart_empty.png", "cost": {}},
+    {"name": "Reinforced", "capacity": 16, "asset": "cart_stone.png", "cost": {"cog": 1, "axle": 1}},
+    {"name": "Ironbound", "capacity": 24, "asset": "cart_blue.png", "cost": {"cog": 2, "axle": 1, "bearing": 1}},
+    {"name": "Deep Rail", "capacity": 32, "asset": "cart_gold.png", "cost": {"cog": 2, "axle": 2, "bearing": 1}},
+    {"name": "Crystal Rail", "capacity": 40, "asset": "cart_purple.png", "cost": {"cog": 3, "axle": 2, "bearing": 2}}
+  ],
+  "cartSpeeds": [
+    {"metersPerSecond": 5, "cost": {}},
+    {"metersPerSecond": 7, "cost": {"cog": 1, "bearing": 1}},
+    {"metersPerSecond": 9, "cost": {"axle": 1, "bearing": 2}},
+    {"metersPerSecond": 12, "cost": {"cog": 2, "axle": 1, "bearing": 2}}
+  ]
+}

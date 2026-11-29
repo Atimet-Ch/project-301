@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mining and Combat Demo</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    main { max-width: 900px; }
+    .stats { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    #timing { max-width: 360px; margin: 16px 0; }
+    progress { width: 100%; accent-color: #8cb48b; }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Mining and Combat Demo</h1><a href="../">Play full game</a></header>
+    <p>Go to an ore vein and press E to mine or press E again to cancel. Mining continues when the tab is hidden. Press Space or click the timing bar when it appears.</p>
+    <section class="stats" aria-label="Player and floor status">
+      <div>Health <b id="health"></b></div>
+      <div>Durability <b id="durability"></b></div>
+      <div>Backpack <b id="backpack"></b></div>
+      <div>Ore veins <b id="ores"></b></div>
+      <div>Monsters <b id="monsters"></b></div>
+    </section>
+    <div class="controls">
+      <button id="goOre">Go to ore</button>
+      <button id="mine">Mine (E)</button>
+    </div>
+    <div id="timing" hidden>
+      <div>Time remaining <strong id="remaining"></strong></div>
+      <progress id="round" max="1" value="0" aria-label="Mining progress"></progress>
+      <button id="track" type="button" aria-label="Stop timing marker" hidden>
+        <span class="good"></span><span class="perfect"></span><span id="cursor"></span>
+      </button>
+      <div id="result" role="status" hidden></div>
+    </div>
+    <div class="controls">
+      <select id="monsterTarget" aria-label="Choose a monster"></select>
+      <button id="goMonster">Go to monster</button>
+      <button id="attack">Attack (F)</button>
+      <button id="collect">Return to Collect</button>
+      <button id="floor">Reroll this depth</button>
+      <button id="chooseBiome" type="button" hidden>Choose biome</button>
+    </div>
+    <p id="message" role="status">You are at Collect. Choose where to go.</p>
+    <dialog id="biomePicker" class="biome-picker" aria-labelledby="biomePickerTitle"></dialog>
+    <dialog id="rideStatus" class="shaft-ride" aria-labelledby="rideTitle"></dialog>
+    <section class="shaft-panel" aria-labelledby="shaftHeading">
+      <h2 id="shaftHeading">Shaft &amp; Cart</h2>
+      <div id="shaftControls"></div>
+    </section>
+    <h2 id="pickaxeHeading">Pickaxes</h2>
+    <div id="pickaxePicker" class="pickaxe-grid" role="group" aria-labelledby="pickaxeHeading"></div>
+  </main>
+  <script type="module" src="combat-mining.js"></script>
+</body>
+</html>

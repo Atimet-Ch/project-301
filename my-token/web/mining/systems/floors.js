@@ -1,9 +1,51 @@
-import {spawnPoints,map} from '../maps/mine-01.js';
-import {config} from './mining.js';
-export const mines=['Stone Quarry','Iron Caverns','Crystal Hollow'];
-export const types=[['Coal','coal'],['Copper','copper'],['Iron','iron'],['Silver','silver'],['Crystal','crystal']];
-export const lootTables=[[50,30,15,4,1],[15,25,45,12,3],[5,10,15,25,45]];
-export function roll(n,rng=Math.random,mine=0,floor=1){const weights=lootTables[mine].map((w,i)=>w*(1+(floor-1)*i*.12));let v=rng()*weights.reduce((a,b)=>a+b,0),idx=0;while(idx<weights.length-1&&v>=weights[idx])v-=weights[idx++];const k=types[idx];Object.assign(n,{name:k[0],asset:k[1],hp:config.nodeCapacity,respawn:0});return n;}
-export function generateNodes(previous='',rng=Math.random,mine=0,floor=1){const spots=spawnPoints().filter(n=>n.stands.every(s=>(map.stairs||[]).every(e=>Math.hypot(s.x-e.x,s.y-e.y)>120)));let nodes;for(let attempt=0;attempt<8;attempt++){const pool=spots.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}nodes=[];for(const spot of pool){if(nodes.length>=18)break;if(nodes.some(n=>Math.hypot(n.x-spot.x,n.y-spot.y)<150))continue;nodes.push(roll({...spot,id:nodes.length+1},rng,mine,floor));}if(signature(nodes)!==previous)break;}return nodes;}
-export function signature(nodes){return nodes.map(n=>`${n.wallC},${n.wallR}:${n.asset}`).sort().join('|');}
-export class Floors{constructor(rng=Math.random){this.rng=rng;this.reset()}reset(){this.counts=mines.map(()=>2+Math.floor(this.rng()*4));this.mine=0;this.floor=1;this.last=new Map();}get total(){return this.counts[this.mine]}get name(){return mines[this.mine]}get key(){return `${this.mine}:${this.floor}`}enter(){const n=generateNodes(this.last.get(this.key),this.rng,this.mine,this.floor);this.last.set(this.key,signature(n));return n;}step(delta){if(![-1,1].includes(delta)||this.floor+delta<1||this.floor+delta>this.total)return false;this.floor+=delta;return true;}choose(i){if(!Number.isInteger(i)||i<0||i>=mines.length||i===this.mine)return false;this.mine=i;this.floor=1;return true;}}
+import settings from '../config/shaft.json' with {type: 'json'};
+import {signature, spawnResources} from './mining/ores.js';
+
+const levels = settings.biomes.flatMap((biome, biomeIndex) =>
+  biome.depths.map((depth, index) => ({biome, biomeIndex, depth, localFloor: index + 1})));
+
+export class Floors {
+  constructor(rng = Math.random) {
+    this.rng = rng;
+    this.reset();
+  }
+
+  reset() {
+    this.floor = 1;
+    this.last = new Map();
+  }
+
+  get biomes() { return settings.biomes; }
+  get total() { return levels.length; }
+  get level() { return levels[this.floor - 1]; }
+  get name() { return this.level.biome.name; }
+  get depth() { return this.level.depth; }
+
+  adjacent(delta) {
+    return delta === 1 || delta === -1 ? levels[this.floor - 1 + delta] : undefined;
+  }
+
+  biomeEntrance(biomeIndex) {
+    return levels.find(level => level.biomeIndex === biomeIndex && level.localFloor === 1);
+  }
+
+  enterBiome(biomeIndex) {
+    const entrance = this.biomeEntrance(biomeIndex);
+    if (!entrance) return false;
+    this.floor = levels.indexOf(entrance) + 1;
+    return true;
+  }
+
+  enter() {
+    const {biomeIndex, localFloor} = this.level;
+    const nodes = spawnResources(biomeIndex, localFloor, {previous: this.last.get(this.floor), rng: this.rng});
+    this.last.set(this.floor, signature(nodes));
+    return nodes;
+  }
+
+  step(delta) {
+    if (!this.adjacent(delta)) return false;
+    this.floor += delta;
+    return true;
+  }
+}

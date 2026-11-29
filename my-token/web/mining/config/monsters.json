@@ -1,0 +1,36 @@
+{
+  "types": {
+    "slime": {
+      "name": "Quarry Slime", "maxHP": 30, "damage": 8, "speed": 90,
+      "aggro": 250, "attackRange": 43, "cooldown": 1200, "windupMs": 0,
+      "loot": {"itemId": "slime_gel", "name": "Slime Gel", "weight": 0.2, "asset": "items/potion.png"}
+    },
+    "bat": {
+      "name": "Cave Bat", "maxHP": 20, "damage": 5, "speed": 150,
+      "aggro": 280, "attackRange": 48, "cooldown": 900, "windupMs": 160,
+      "loot": {"itemId": "echo_stone", "name": "Echo Stone", "weight": 0.3, "asset": "ores/crystal_purple.png"}
+    },
+    "beetle": {
+      "name": "Iron Beetle", "maxHP": 55, "damage": 10, "speed": 69,
+      "aggro": 225, "attackRange": 53, "cooldown": 1450, "windupMs": 380,
+      "loot": {"itemId": "iron_carapace", "name": "Iron Carapace", "weight": 0.7, "asset": "items/helmet.png"}
+    },
+    "wisp": {
+      "name": "Silver Wisp", "maxHP": 25, "damage": 8, "speed": 105,
+      "aggro": 280, "attackRange": 155, "cooldown": 1550, "windupMs": 600,
+      "loot": {"itemId": "wisp_dust", "name": "Wisp Dust", "weight": 0.2, "asset": "items/bag.png"}
+    },
+    "guardian": {
+      "name": "Crystal Guardian", "maxHP": 70, "damage": 14, "speed": 63,
+      "aggro": 250, "attackRange": 68, "cooldown": 1800, "windupMs": 700,
+      "loot": {"itemId": "guardian_shard", "name": "Guardian Shard", "weight": 0.8, "asset": "tools/crystal_shard.png"}
+    }
+  },
+  "biomes": [
+    {"slime": 75, "bat": 25},
+    {"bat": 60, "slime": 25, "beetle": 15},
+    {"beetle": 65, "slime": 20, "bat": 15},
+    {"wisp": 60, "bat": 25, "beetle": 15},
+    {"guardian": 55, "wisp": 30, "beetle": 15}
+  ]
+}
