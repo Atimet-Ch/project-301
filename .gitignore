@@ -4,3 +4,4 @@ node_modules/
 *.pem
 .deps/
 artifacts/
+my-token/web/dist/

@@ -1,19 +1,27 @@
-# Skibidi Coin (SKB)
+# SKB CAVERNS
+
+### The Hollow / Mining Expedition
+
+เกมสำรวจเหมืองที่ใช้โทเคน SKB บนเครือข่ายทดสอบ Hoodi
 
 - เครือข่าย: Hoodi (testnet)
+- โทเคน: Skibidi Coin (SKB)
 - Contract: 0xEdb07cA05a896E3ad15452613d3AA1d1483a6dDD
 - Explorer: https://hoodi.etherscan.io/address/0xEdb07cA05a896E3ad15452613d3AA1d1483a6dDD
 
 ## วิธีใช้
-1. ติดตั้ง MetaMask และขอ HoodiETH จาก faucet
-2. git clone https://github.com/Atimet-Ch/project-301.git
-3. cd project-301/my-token/web && npx serve
-4. เปิด http://localhost:3000 กด "เชื่อมต่อ" แล้ว "เพิ่มเหรียญเข้า MetaMask"
+1. ติดตั้ง Node.js 20 ขึ้นไป และ MetaMask หากต้องการใช้กระเป๋าจริง
+2. เปิด Terminal ในโฟลเดอร์ `my-token/web` แล้วรัน `npm install` และ `npm run dev`
+3. เปิด http://127.0.0.1:5173 แล้วเชื่อมต่อ MetaMask หรือเลือกโหมดจำลอง
+
+## โครงสร้างหน้าเว็บ
+- `my-token/web/frontend/` — หน้า React, ภาพประกอบ และ CSS
+- `my-token/web/server/` — เซิร์ฟเวอร์ยืนยันลายเซ็นและทดสอบระบบ
+- ไฟล์ตั้งค่าและคำสั่ง npm อยู่ที่ `my-token/web/` ให้รันคำสั่งจากโฟลเดอร์นี้ ไม่ใช่จาก `frontend/`
+- `frontend/config.js` เป็นไฟล์ตั้งค่าเหรียญเดิมที่หน้า React ปัจจุบันไม่ได้ใช้
+
+เซิร์ฟเวอร์ออก nonce แบบใช้ครั้งเดียวและตรวจสอบลายเซ็นก่อนสร้างเซสชัน แยกจากโหมดจำลอง เซสชันและ nonce เก็บในหน่วยความจำ หมดอายุหรือหายเมื่อเซิร์ฟเวอร์เริ่มใหม่ จึงเหมาะสำหรับทดลองในเครื่องเท่านั้น
+
+ข้อมูลโปรไฟล์ สิทธิ์เริ่มต้น และประตูเหมืองเป็นเพียงตัวอย่าง ยังไม่มีการบันทึกลงฐานข้อมูลหรือเปิดฉากเกมจริง สำหรับทดสอบให้รัน `npm test` และ `npm run build` ส่วนการรัน build ในเครื่องใช้ `npm start` แล้วเปิด http://127.0.0.1:3001
 
 **ห้าม deploy contract ใหม่** ให้ใช้ address ข้างบนเท่านั้น
-## Wallet lifecycle update
-- Connect Wallet: request access to the current MetaMask account.
-- Account/network changes: clear local login, refresh account and balance; wrong network disables token operations. Use the Hoodi switch button to return.
-- Disconnect Wallet: clears website state only, not MetaMask permissions. Reconnect manually; refresh clears local login.
-- Login: sign a random, origin-bound challenge and verify locally with ethers.verifyMessage. No gas; no backend session or production authentication. For multiplayer, add server-issued single-use expiring challenges, server-side verification and secure sessions.
-- Test using two MetaMask accounts, switching networks, rejecting a signature, disconnecting and reconnecting. No contract redeployment needed.

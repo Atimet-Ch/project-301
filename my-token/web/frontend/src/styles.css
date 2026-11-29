@@ -1,0 +1,347 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-900;
+  }
+}
+
+/* Open RPG Title Screen Styles */
+.cavern-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: #f6d378;
+  letter-spacing: 0.08em;
+  text-shadow: 
+    -2px -2px 4px rgba(0, 0, 0, 0.9),
+    2px 2px 4px rgba(0, 0, 0, 0.9),
+    0 0 20px rgba(246, 211, 120, 0.4),
+    0 0 40px rgba(246, 211, 120, 0.2);
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.8));
+}
+
+.cavern-subtitle {
+  font-family: 'Cinzel', serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #e8c54f;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.cavern-tagline {
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  color: #c9a76b;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* Ornamental Divider */
+.ornamental-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, 
+    rgba(212, 165, 116, 0) 0%,
+    rgba(212, 165, 116, 0.6) 50%,
+    rgba(212, 165, 116, 0) 100%
+  );
+}
+
+.divider-gem {
+  font-size: 1.2rem;
+  color: #c41e3a;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* Medieval Button Styles - Frameless RPG Menu */
+.btn-medieval {
+  position: relative;
+  font-family: 'Noto Serif Thai', 'Cinzel', serif;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  border: none;
+  background: transparent;
+  color: #fff3d1;
+  padding: 0.5rem 1rem;
+  border-radius: 0;
+  box-shadow: none;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8), 0 0 14px rgba(246, 211, 120, 0.4);
+}
+
+.btn-medieval:hover:not(:disabled) {
+  color: #f6d378;
+  transform: scale(1.05);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 20px rgba(246, 211, 120, 0.6);
+}
+
+.btn-medieval:hover:not(:disabled)::before {
+  content: '◆';
+  position: absolute;
+  left: -1.5rem;
+  color: #f6d378;
+  opacity: 0.7;
+  animation: pulse-diamond 0.6s ease-in-out infinite;
+}
+
+.btn-medieval:hover:not(:disabled)::after {
+  content: '◆';
+  position: absolute;
+  right: -1.5rem;
+  color: #f6d378;
+  opacity: 0.7;
+  animation: pulse-diamond 0.6s ease-in-out infinite 0.1s;
+}
+
+@keyframes pulse-diamond {
+  0%, 100% { opacity: 0.5; transform: scale(0.8); }
+  50% { opacity: 0.9; transform: scale(1); }
+}
+
+.btn-medieval:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-medieval:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Wax Seal Badge */
+.wax-seal {
+  display: inline-block;
+  font-size: 1.2rem;
+  animation: seal-rotate 3s ease-in-out infinite;
+}
+
+@keyframes seal-rotate {
+  0%, 100% { transform: rotate(-5deg) scale(1); }
+  50% { transform: rotate(5deg) scale(1.05); }
+}
+
+/* Text Link Style */
+.text-link-medieval {
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  color: #d4a574;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.text-link-medieval:hover {
+  color: #e8c54f;
+}
+
+.text-link-medieval:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Status Bar */
+.status-bar {
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  color: #c9a76b;
+  padding: 0.5rem 1rem;
+  border: none;
+  background: linear-gradient(135deg, rgba(43, 36, 25, 0.8) 0%, rgba(53, 46, 35, 0.8) 100%);
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: blur(4px);
+}
+
+.status-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #90ee90;
+  border-radius: 50%;
+  margin-right: 0.5rem;
+  box-shadow: 0 0 6px rgba(144, 238, 144, 0.5);
+}
+
+/* Step Progress */
+.step-container {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  border: none;
+  background: rgba(26, 20, 15, 0.6);
+  border-radius: 0;
+  backdrop-filter: blur(4px);
+  transition: all 0.3s ease;
+}
+
+.step-container.active {
+  border-color: transparent;
+  background: rgba(255, 215, 0, 0.1);
+  box-shadow: none;
+}
+
+.step-container.completed {
+  border-color: transparent;
+  background: rgba(144, 238, 144, 0.1);
+}
+
+.step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  border: none;
+  background: linear-gradient(135deg, rgba(43, 36, 25, 0.9) 0%, rgba(53, 46, 35, 0.9) 100%);
+  border-radius: 50%;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  color: #d4a574;
+  font-size: 1.1rem;
+  box-shadow: none;
+  transition: all 0.3s ease;
+}
+
+.step-container.active .step-number {
+  border-color: transparent;
+  color: #ffd700;
+  box-shadow: none;
+}
+
+.step-container.completed .step-number {
+  border-color: transparent;
+  color: #90ee90;
+  background: rgba(144, 238, 144, 0.2);
+}
+
+.step-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.step-label {
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+  color: #e8c54f;
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+
+.step-desc {
+  font-family: 'Noto Serif Thai', serif;
+  font-size: 0.75rem;
+  color: #c9a76b;
+}
+
+/* Background with vignette */
+.title-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-attachment: fixed;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  image-rendering: -webkit-optimize-contrast;
+  overflow: hidden;
+}
+
+.title-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, 
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.3) 50%,
+    rgba(0, 0, 0, 0.6) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.title-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 2rem;
+}
+
+/* Top Bar */
+.top-bar {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  right: auto;
+  z-index: 20;
+}
+
+.sound-btn-bar {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 20;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.mini-status {
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  color: #c9a76b;
+  padding: 0.4rem 0.8rem;
+  border: none;
+  background: linear-gradient(135deg, rgba(43, 36, 25, 0.9) 0%, rgba(53, 46, 35, 0.9) 100%);
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: blur(4px);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .cavern-title {
+    font-size: 2.2rem;
+  }
+  
+  .cavern-subtitle {
+    font-size: 0.8rem;
+  }
+  
+  .cavern-tagline {
+    font-size: 0.7rem;
+  }
+  
+  .btn-medieval {
+    padding: 0.8rem 1.2rem;
+    font-size: 0.95rem;
+  }
+  
+  .text-link-medieval {
+    font-size: 0.8rem;
+  }
+}
