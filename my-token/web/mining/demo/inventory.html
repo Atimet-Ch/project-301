@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191310">
+  <title>Miner’s Ledger | SKB Mining</title>
+  <link rel="stylesheet" href="../ui/inventory.css">
+</head>
+<body hidden>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../" aria-label="SKB Mining">
+        <span class="brand-mark"><img src="../assets/tools/pickaxe.png" alt=""></span>
+        <span>SKB Mining</span>
+      </a>
+      <a class="return-link" href="../">← <span>Back to mine</span></a>
+      <button type="button" id="close-ledger" class="button button-quiet" aria-label="Close inventory" hidden>
+        <span aria-hidden="true">×</span> Close <kbd aria-hidden="true">I</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <header class="banner">
+      <div class="banner-content">
+        <p class="location"><span aria-hidden="true">◆</span> Mining Guild</p>
+        <h1>Miner’s Ledger</h1>
+      </div>
+      <div class="tab-list" role="tablist" aria-label="Ledger sections">
+        <button type="button" id="backpack-tab" role="tab" aria-controls="backpack" aria-selected="true">
+          <img src="../assets/items/backpack.png" alt="">Backpack
+        </button>
+        <button type="button" id="warehouse-tab" role="tab" aria-controls="warehouse" aria-selected="false" tabindex="-1">
+          <img src="../assets/outdoor/crates.webp" alt="">Warehouse
+        </button>
+        <button type="button" id="blacksmith-tab" role="tab" aria-controls="blacksmith" aria-selected="false" tabindex="-1">
+          <img src="../assets/tools/hammer.png" alt="">Blacksmith
+        </button>
+      </div>
+    </header>
+
+    <div class="workbench">
+      <div class="ledger-column">
+        <section id="backpack" class="panel" role="tabpanel" aria-labelledby="backpack-tab" tabindex="0">
+          <div class="panel-heading">
+            <h2>Backpack</h2>
+            <button type="button" id="mine" class="button">Mine copper</button>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <span>Items carried</span>
+              <strong id="carried"></strong>
+            </div>
+            <div class="metric">
+              <label for="weight-bar">Carry weight</label>
+              <strong id="weight"></strong>
+              <meter id="weight-bar" value="0" min="0" max="15"></meter>
+            </div>
+            <div class="metric">
+              <span>Movement speed</span>
+              <strong id="speed"></strong>
+            </div>
+          </div>
+          <div id="backpack-items" class="item-grid" aria-label="Backpack contents"></div>
+          <div id="backpack-inspector" class="inspector"></div>
+          <div class="panel-footer">
+            <span>Stored in warehouse <strong id="backpack-stored"></strong></span>
+            <button type="button" id="deposit-all" class="button button-quiet">Store all</button>
+          </div>
+          <p id="backpack-access" class="access-note" hidden>Visit a Collect station to move ore between your backpack and the warehouse.</p>
+        </section>
+
+        <section id="warehouse" class="panel" role="tabpanel" aria-labelledby="warehouse-tab" tabindex="0" hidden>
+          <div class="panel-heading">
+            <h2>Warehouse</h2>
+            <span id="stored" class="capacity-tag"></span>
+          </div>
+          <div id="warehouse-items" class="item-grid" aria-label="Warehouse contents"></div>
+          <div id="warehouse-inspector" class="inspector"></div>
+          <div class="panel-footer">
+            <span>Carry weight <strong id="warehouse-carry"></strong></span>
+          </div>
+          <p id="warehouse-access" class="access-note" hidden>Visit a Collect station to move ore between your backpack and the warehouse.</p>
+        </section>
+
+        <section id="blacksmith" class="panel forge" role="tabpanel" aria-labelledby="blacksmith-tab" tabindex="0" hidden>
+          <div class="panel-heading">
+            <h2>Blacksmith</h2>
+            <img class="forge-mark" src="../assets/tools/hammer.png" alt="">
+          </div>
+          <p id="forge-access" class="access-note" hidden>Visit the blacksmith in town to repair or craft gear.</p>
+          <section class="forge-section" aria-labelledby="repair-heading">
+            <div class="forge-heading">
+              <h3 id="repair-heading">Repair gear</h3>
+              <p id="repair-terms"></p>
+            </div>
+            <div id="repair-list" class="forge-list"></div>
+          </section>
+          <section class="forge-section" aria-labelledby="forge-heading">
+            <div class="forge-heading">
+              <h3 id="forge-heading">Forge equipment</h3>
+              <p>Recipes use ore from your backpack.</p>
+            </div>
+            <div id="recipe-list" class="forge-list"></div>
+          </section>
+        </section>
+      </div>
+
+      <aside class="panel loadout" aria-labelledby="equipment-heading">
+        <div class="panel-heading">
+          <h2 id="equipment-heading">Equipment</h2>
+          <span id="equipped-count" class="capacity-tag"></span>
+        </div>
+        <div class="fitting">
+          <img class="miner-portrait" src="../assets/characters/base/player_full.png" alt="">
+          <div id="gear-slots" class="gear-slots" aria-label="Equipment slots"></div>
+        </div>
+        <div id="gear-inspector" class="gear-inspector"></div>
+      </aside>
+    </div>
+
+    <footer class="ledger-footer">
+      <p id="ledger-status" role="status" aria-atomic="true">Demo inventory. Mine copper to try out carrying limits and tool wear.</p>
+      <button type="button" id="reset" class="button button-quiet">Reset demo</button>
+    </footer>
+  </main>
+
+  <script type="module" src="../ui/inventory-demo.js"></script>
+</body>
+</html>
