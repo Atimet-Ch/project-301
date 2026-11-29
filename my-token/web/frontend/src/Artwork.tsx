@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 /**
- * Artwork components for the application.
+ * Artwork components for the application..
  */
 export type Role = 'dwarf' | 'lantern' | 'cartwright' | 'blacksmith';
 
